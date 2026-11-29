@@ -285,3 +285,58 @@ body{background:#fff8f5}
   font: 400 13px Manrope, sans-serif;
   color: rgba(255, 255, 255, .9);
 }
+
+/* ===== Missão 2 · Tela de sucesso / acompanhamento pós-pedido (Stitch) ===== */
+/* Tudo prefixado por #tela-sucesso para vencer o CSS antigo do index.html */
+
+#tela-sucesso{padding-bottom:24px;font-family:'Manrope',system-ui,sans-serif;color:var(--vs-text)}
+#tela-sucesso .material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;-webkit-font-feature-settings:'liga';font-feature-settings:'liga';-webkit-font-smoothing:antialiased}
+
+/* Cartão do topo */
+#tela-sucesso .acomp-topo{background:#fff;border:1px solid var(--vs-line);border-radius:20px;box-shadow:var(--vs-shadow);padding:20px 16px 16px;margin-top:16px;text-align:center;box-sizing:border-box}
+#tela-sucesso .acomp-topo small{display:inline-block;padding:5px 14px;border-radius:999px;background:var(--vs-cont);color:var(--vs-muted);font-size:.78rem;font-weight:600}
+#tela-sucesso .acomp-topo small strong{color:var(--vs-primary);letter-spacing:.06em}
+#tela-sucesso .acomp-icone{width:72px;height:72px;margin:16px auto 12px;border-radius:50%;display:grid;place-items:center;font-size:36px;background:var(--vs-primary);color:var(--vs-on-primary);box-shadow:0 0 0 8px var(--vs-cont)}
+#tela-sucesso .acomp-icone.cancelado{background:var(--erro,#b42318);color:#fff}
+#tela-sucesso .acomp-topo h2{margin:4px 0 6px;font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:1.5rem;line-height:1.2;color:var(--vs-text);outline:none}
+#tela-sucesso .acomp-topo p{margin:0;color:var(--vs-muted);font-size:.92rem;line-height:1.45}
+#tela-sucesso .acomp-topo .acomp-previsao{display:inline-block;margin-top:12px;padding:6px 14px;border-radius:999px;background:var(--vs-cont-low);border:1px solid var(--vs-line);color:var(--vs-text);font-weight:700;font-size:.85rem}
+#tela-sucesso .acomp-topo .acomp-previsao.hidden{display:none}
+
+/* Linha do tempo vertical */
+#tela-sucesso .acomp-passos{list-style:none;display:block;margin:20px 0 4px;padding:16px 0 0;border-top:1px solid var(--vs-line);text-align:left}
+#tela-sucesso .acomp-passos:empty{display:none}
+#tela-sucesso .acomp-passos li{position:relative;display:block;flex:none;text-align:left;min-height:20px;padding:0 0 20px 34px;font-size:.92rem;color:var(--vs-muted)}
+#tela-sucesso .acomp-passos li:last-child{padding-bottom:0}
+#tela-sucesso .acomp-passos li::before{display:none}
+#tela-sucesso .acomp-passos li:not(:last-child)::after{content:"";position:absolute;left:8.5px;top:22px;bottom:2px;width:3px;border-radius:2px;background:var(--vs-line)}
+#tela-sucesso .acomp-passos li.feito:not(:last-child)::after{background:var(--vs-primary)}
+#tela-sucesso .acomp-passos .bolinha{position:absolute;left:0;top:0;width:20px;height:20px;margin:0;border-radius:50%;background:#fff;border:3px solid var(--vs-line);box-sizing:border-box;z-index:1}
+#tela-sucesso .acomp-passos li.feito .bolinha{background:var(--vs-primary);border-color:var(--vs-primary)}
+#tela-sucesso .acomp-passos li.atual .bolinha{border-color:var(--vs-primary);box-shadow:0 0 0 4px var(--vs-cont)}
+#tela-sucesso .acomp-passos li.feito,
+#tela-sucesso .acomp-passos li.atual{color:var(--vs-text)}
+#tela-sucesso .acomp-passos .nome{display:block;line-height:20px}
+#tela-sucesso .acomp-passos li.atual .nome{font-weight:700}
+
+/* Caixa do Pix / forma de pagamento */
+#tela-sucesso .pix-box{background:#fff;border:1px solid var(--vs-line);border-radius:20px;box-shadow:var(--vs-shadow);padding:18px 16px;margin-top:14px;text-align:left;box-sizing:border-box}
+#tela-sucesso .pix-box h3{margin:0 0 8px;font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:1.05rem;color:var(--vs-text)}
+#tela-sucesso .pix-box small{display:block;color:var(--vs-muted);font-size:.82rem;line-height:1.45}
+#tela-sucesso .pix-box small strong{color:var(--vs-text)}
+#tela-sucesso .pix-box .pix-chave{display:block;margin:6px 0 12px;padding:12px;border:1px dashed var(--vs-line);border-radius:12px;background:var(--vs-cont-low);color:var(--vs-text);font-size:.85rem;font-weight:600;word-break:break-all;user-select:all}
+
+/* Botões */
+#tela-sucesso .btn.bloco-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:10px;padding:0 18px;border:1.5px solid var(--vs-primary);border-radius:16px;background:var(--vs-primary);color:var(--vs-on-primary);font-family:'Manrope',system-ui,sans-serif;font-size:.95rem;font-weight:700;text-decoration:none;box-sizing:border-box;cursor:pointer}
+#tela-sucesso .btn.bloco-btn.sec{background:#fff;color:var(--vs-primary);border-color:var(--vs-line)}
+#tela-sucesso .btn.bloco-btn:disabled{opacity:.6;cursor:default}
+
+/* Resumo do pedido */
+#tela-sucesso .acomp-resumo{margin:14px 0 4px;padding:14px 16px;background:#fff;border:1px solid var(--vs-line);border-radius:20px;box-shadow:var(--vs-shadow);box-sizing:border-box}
+#tela-sucesso .acomp-resumo h3{margin:0 0 6px;font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:1.05rem;color:var(--vs-text)}
+#tela-sucesso .acomp-resumo .lin{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--vs-line);font-size:.9rem;color:var(--vs-muted)}
+#tela-sucesso .acomp-resumo h3 + .lin{border-top:0}
+#tela-sucesso .acomp-resumo .lin.total{font-weight:700;color:var(--vs-text)}
+#tela-sucesso .acomp-resumo .lin.total span:last-child{font-family:'Fraunces',Georgia,serif;font-size:1.25rem;color:var(--vs-primary)}
+#tela-sucesso .acomp-link{margin:10px 0 0;text-align:center;font-size:.88rem}
+#tela-sucesso .acomp-link a{color:var(--vs-primary);font-weight:700;text-decoration:underline}
