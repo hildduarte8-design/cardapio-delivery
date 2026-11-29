@@ -1247,7 +1247,7 @@ function restaurarTentativaPendente() {
     let timerAcompanhamento = null;
     let acompanhamentoAtual = null;
     let acompanhamentoCtx = null;
-    const ICONES_STATUS = { pendente_pagamento: '⏳', pago: '✅', preparando: '👨‍🍳', saiu_entrega: '🛵', pronto_retirada: '🛍️', entregue: '🎉', cancelado: '✕' };
+    const ICONES_STATUS = { pendente_pagamento: 'hourglass_top', pago: 'check_circle', preparando: 'restaurant', saiu_entrega: 'two_wheeler', pronto_retirada: 'shopping_bag', entregue: 'celebration', cancelado: 'close' };
 
     function pararAcompanhamento() {
       if (timerAcompanhamento) clearInterval(timerAcompanhamento);
@@ -1285,7 +1285,7 @@ function restaurarTentativaPendente() {
       if (!c || !$('acomp-icone')) return;
       const cancelado = d.cancelado === true || d.status === 'cancelado';
       const final = cancelado || d.status === 'entregue';
-      $('acomp-icone').textContent = ICONES_STATUS[d.status] || '📦';
+      $('acomp-icone').textContent = ICONES_STATUS[d.status] || 'inventory_2';
       $('acomp-icone').classList.toggle('cancelado', cancelado);
       $('titulo-sucesso').textContent = d.titulo || 'Pedido recebido';
       $('acomp-desc').textContent = d.descricao || '';
@@ -1399,7 +1399,7 @@ function restaurarTentativaPendente() {
       $('tela-sucesso').innerHTML = `
         <div class="acomp-topo">
           <small>Pedido <strong>#${esc(codigo)}</strong></small>
-          <div class="acomp-icone" id="acomp-icone" aria-hidden="true">⏳</div>
+          <div class="acomp-icone material-symbols-outlined" id="acomp-icone" aria-hidden="true">hourglass_top</div>
           <h2 id="titulo-sucesso" tabindex="-1">Pedido enviado!</h2>
           <p id="acomp-desc">Estamos confirmando com a loja.</p>
           <p id="acomp-previsao" class="acomp-previsao hidden"></p>
