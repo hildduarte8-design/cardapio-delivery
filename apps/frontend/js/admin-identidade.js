@@ -25,7 +25,8 @@ const PALETAS = [
   { nome: 'Vermelho Burguer', pri: '#DC2626', sec: '#FFFBFB' },
   { nome: 'Verde Artesanal', pri: '#059669', sec: '#F0FDF4' },
   { nome: 'Azul Delivery', pri: '#2563EB', sec: '#F8FAFC' },
-  { nome: 'Carvão Moderno', pri: '#1F2937', sec: '#F9FAFB' }
+  { nome: 'Carvão Moderno', pri: '#1F2937', sec: '#F9FAFB' },
+  { nome: 'Terracota Bistrô', pri: '#9F3C16', sec: '#FFF8F5' }
 ];
 
 const TEXTOS = {
