@@ -381,7 +381,7 @@
         </select>
         <div class="meta">
           <span>Taxa de entrega: <strong id="val-taxa">R$ 0,00</strong></span>
-          <span>Tempo estimado: <strong id="val-tempo">-- min</strong></span>
+          <span>Tempo estimado: <strong id="val-tempo">escolha o bairro</strong></span>
         </div>
       </section>
 
@@ -641,7 +641,7 @@
       } else {
         taxaAtual = 0;
         $('val-taxa').innerText = brl.format(0);
-        $('val-tempo').innerText = '-- min';
+        $('val-tempo').innerText = 'escolha o bairro';
       }
       atualizarTotal();
     }
