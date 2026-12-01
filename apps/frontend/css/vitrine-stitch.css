@@ -364,3 +364,11 @@ body{background:#fff8f5}
 #app-container .opcao:has(input:checked){background:color-mix(in srgb,var(--vs-primary) 14%,#fff);box-shadow:none}
 #app-container .opcao:has(input:checked) small{color:color-mix(in srgb,var(--vs-primary) 55%,#000)}
 #vt-modal .dt-ad:has(input:checked){background:color-mix(in srgb,var(--cor,#9f3c16) 14%,#fff)}
+
+/* ===== Estados: carregando, vazio e erro ===== */
+#app-container .vazio{margin:16px 0;padding:24px 16px;border-radius:16px;background:#fff;box-shadow:var(--vs-shadow);font:500 14px Manrope,sans-serif;color:var(--vs-muted);text-align:center}
+#app-container .estado{margin:16px 0;padding:28px 20px;border-radius:20px;background:#fff;box-shadow:var(--vs-shadow);text-align:center}
+#app-container .estado h2{margin:0 0 8px;font:600 20px Fraunces,Georgia,serif;color:var(--vs-text)}
+#app-container .estado p{margin:0 0 16px;font:400 14px Manrope,sans-serif;color:var(--vs-muted)}
+#app-container .estado p:last-child{margin-bottom:0}
+#app-container .estado .btn{border-radius:999px;background:var(--vs-primary);color:var(--vs-on-primary);font:700 15px Manrope,sans-serif}
