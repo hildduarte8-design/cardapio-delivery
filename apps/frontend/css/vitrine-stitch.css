@@ -381,3 +381,10 @@ body{background:#fff8f5}
 #app-container .vs-topo:has(#rest-nome:empty){padding-top:0}
 #app-container .vs-topo:has(#rest-nome:empty) #area-banner:empty{display:block;height:clamp(150px,42vw,190px);background:color-mix(in srgb,var(--vs-on-primary) 18%,transparent);animation:vs-pulso 1.2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){#app-container #rest-nome:empty::before,#app-container .vs-topo:has(#rest-nome:empty) #area-banner:empty{animation:none}}
+
+/* Mesmo recuo do topo carregado, para não haver salto */
+#app-container .vs-topo:has(#rest-nome:empty) .vs-loja{margin-top:-22px}
+
+/* Esqueleto do topo com a mesma altura do topo carregado */
+#app-container #rest-nome:empty{display:flex;align-items:center;justify-content:center;height:30px}
+#app-container #rest-nome:empty::before{margin:0}
