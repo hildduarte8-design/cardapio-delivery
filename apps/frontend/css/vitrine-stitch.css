@@ -372,3 +372,7 @@ body{background:#fff8f5}
 #app-container .estado p{margin:0 0 16px;font:400 14px Manrope,sans-serif;color:var(--vs-muted)}
 #app-container .estado p:last-child{margin-bottom:0}
 #app-container .estado .btn{border-radius:999px;background:var(--vs-primary);color:var(--vs-on-primary);font:700 15px Manrope,sans-serif}
+
+/* ===== Nome da loja enquanto carrega ===== */
+#app-container #rest-nome:empty::before{content:"";display:block;width:180px;max-width:100%;height:22px;margin:4px auto;border-radius:999px;background:color-mix(in srgb,var(--vs-on-primary) 28%,transparent);animation:vs-pulso 1.2s ease-in-out infinite}
+@keyframes vs-pulso{50%{opacity:.45}}
