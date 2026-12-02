@@ -766,7 +766,7 @@ export function renderPedidos() {
         </div>
 
         <div class="card-acoes">
-                    ${
+          ${
             (status.prox || status.soAceitar)
               ? `
                 <button
@@ -777,19 +777,9 @@ export function renderPedidos() {
                   ${estaProcessando ? 'Salvando...' : esc(status.acao)}
                 </button>
               `
-              : '<span class="espaco-acao"></span>'
+              : ''
           }
-                    <button data-zap="${esc(pedido.id)}" class="btn-acao-sec btn-zap" title="Avisar o cliente pelo WhatsApp">
-            💬 ${rotuloAvisoZap(pedido)}
-          </button>
-                    ${(ehRetirada(pedido) || encerrado) ? '' : `
-            <button data-entregador="${esc(pedido.id)}" class="btn-acao-sec" title="Enviar endereço e localização ao entregador pelo WhatsApp">🛵 Entregador</button>
-            <button data-copiar-local="${esc(pedido.id)}" class="btn-acao-sec" title="Copiar o link da localização do cliente">📋 Local</button>
-          `}
 
-          <button data-imprimir="${esc(pedido.id)}" class="btn-acao-sec btn-comanda" title="Imprimir comanda térmica" aria-label="Imprimir comanda">
-            🖨️
-          </button>
           ${
             encerrado
               ? ''
@@ -804,7 +794,32 @@ export function renderPedidos() {
                 </button>
               `
           }
+
+          <details class="menu-acoes-pedido">
+            <summary title="Mais opções" aria-label="Mais opções do pedido">
+              <span aria-hidden="true">⋮</span>
+            </summary>
+            <div class="menu-acoes-lista">
+              <button data-zap="${esc(pedido.id)}" class="btn-zap">
+                💬 ${rotuloAvisoZap(pedido)}
+              </button>
+
+              ${(ehRetirada(pedido) || encerrado) ? '' : `
+                <button data-entregador="${esc(pedido.id)}">
+                  🛵 Enviar ao entregador
+                </button>
+                <button data-copiar-local="${esc(pedido.id)}">
+                  📋 Copiar localização
+                </button>
+              `}
+
+              <button data-imprimir="${esc(pedido.id)}" class="btn-comanda">
+                🖨️ Imprimir comanda
+              </button>
+            </div>
+          </details>
         </div>
+
       </div>
     `;
   }).join('');
@@ -1165,6 +1180,14 @@ function configurarEventos() {
       };
 
       let pedido;
+
+      const menuAberto = evento.target.closest('.menu-acoes-pedido');
+      if (
+        menuAberto &&
+        evento.target.closest('[data-zap], [data-entregador], [data-copiar-local], [data-imprimir]')
+      ) {
+        menuAberto.open = false;
+      }
 
       if ((pedido = encontrarPedido('data-avancar'))) {
         const status = statusDe(pedido);
