@@ -384,16 +384,105 @@ function atualizarAlarme() {
   }, INTERVALO_ALARME_MS);
 }
 
+function chaveDia(d) {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+// O dia da loja vira as 05:00 (pedido da madrugada conta no dia anterior)
+const HORA_VIRADA_DIA = 5;
+
+function diaOperacionalHoje() {
+  const d = new Date();
+  d.setHours(d.getHours() - HORA_VIRADA_DIA);
+  return chaveDia(d);
+}
+
+function somarDias(chave, n) {
+  const [a, m, d] = chave.split('-').map(Number);
+  return chaveDia(new Date(a, m - 1, d + n));
+}
+
+function limitesDoDia(chave) {
+  const [a, m, d] = (chave || diaOperacionalHoje()).split('-').map(Number);
+  const inicio = new Date(a, m - 1, d, HORA_VIRADA_DIA, 0, 0, 0);
+  const fim = new Date(a, m - 1, d + 1, HORA_VIRADA_DIA, 0, 0, 0);
+  return { inicio: inicio.toISOString(), fim: fim.toISOString() };
+}
+
+function escolherDiaEncerrados(chave) {
+  state.diaEncerrados = chave || null;
+  state.idsVistos = null;
+  const barra = $('barra-dia-encerrados');
+  if (barra) barra.dataset.sig = '';
+  carregarPedidos();
+}
+
+function atualizarBarraDia(encerrados) {
+  const lista = $('lista-pedidos');
+  if (!lista || !lista.parentNode) return;
+  let barra = $('barra-dia-encerrados');
+  if (!barra) {
+    barra = document.createElement('div');
+    barra.id = 'barra-dia-encerrados';
+    barra.className = 'barra-dia hidden';
+    lista.parentNode.insertBefore(barra, lista);
+    barra.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-dia]');
+      if (!b) return;
+      escolherDiaEncerrados(b.dataset.dia === 'ontem' ? somarDias(diaOperacionalHoje(), -1) : null);
+    });
+    barra.addEventListener('change', (e) => {
+      if (e.target.id !== 'dia-calendario' || !e.target.value) return;
+      escolherDiaEncerrados(e.target.value === diaOperacionalHoje() ? null : e.target.value);
+    });
+  }
+  if (state.filtroStatus !== 'encerrados') {
+    barra.classList.add('hidden');
+    return;
+  }
+  barra.classList.remove('hidden');
+
+  const hoje = diaOperacionalHoje();
+  const chave = state.diaEncerrados || hoje;
+  const ontem = somarDias(hoje, -1);
+  const entregues = encerrados.filter((p) => p.status === 'entregue');
+  const cancelados = encerrados.length - entregues.length;
+  const total = entregues.reduce((soma, p) => soma + (Number(p.total) || 0), 0);
+  const sig = [chave, hoje, entregues.length, cancelados, total].join('|');
+  if (barra.dataset.sig === sig) return;
+  barra.dataset.sig = sig;
+
+  barra.innerHTML = `
+    <div class="dia-botoes">
+      <button type="button" class="dia-chip ${chave === hoje ? 'ativo' : ''}" data-dia="hoje">Hoje</button>
+      <button type="button" class="dia-chip ${chave === ontem ? 'ativo' : ''}" data-dia="ontem">Ontem</button>
+      <input type="date" id="dia-calendario" value="${chave}" max="${hoje}" aria-label="Escolher outro dia" />
+    </div>
+    <p class="dia-resumo">${entregues.length} entregue${entregues.length === 1 ? '' : 's'} · ${brl.format(total)}${cancelados ? ` · ${cancelados} cancelado${cancelados === 1 ? '' : 's'}` : ''}</p>
+  `;
+}
+
 export async function carregarPedidos() {
   if (!state.rest || !sb) return;
 
-  // Os 100 pedidos MAIS RECENTES (sem a ordenação, o banco devolveria 100 quaisquer)
-  const { data, error } = await sb
-    .from('pedidos')
-    .select('*')
-    .eq('restaurante_id', state.rest.id)
-    .order('created_at', { ascending: false })
-    .limit(100);
+  // Ativos: de qualquer data (nunca somem). Encerrados: so do dia escolhido.
+  const { inicio, fim } = limitesDoDia(state.diaEncerrados);
+  const baseConsulta = () => sb.from('pedidos').select('*').eq('restaurante_id', state.rest.id);
+  const [resAtivos, resEncerrados] = await Promise.all([
+    baseConsulta()
+      .not('status', 'in', `(${ENCERRADOS.join(',')})`)
+      .order('created_at', { ascending: false })
+      .limit(300),
+    baseConsulta()
+      .in('status', ENCERRADOS)
+      .gte('created_at', inicio)
+      .lt('created_at', fim)
+      .order('created_at', { ascending: false })
+      .limit(500)
+  ]);
+  const error = resAtivos.error || resEncerrados.error;
+  const data = [...(resAtivos.data || []), ...(resEncerrados.data || [])];
 
   if (error) {
     tratarErro(error, 'Erro ao carregar pedidos.');
@@ -477,6 +566,7 @@ export function renderPedidos() {
 
   const ativos = state.pedidos.filter((p) => !ENCERRADOS.includes(p.status));
   const encerrados = state.pedidos.filter((p) => ENCERRADOS.includes(p.status));
+  atualizarBarraDia(encerrados);
 
   // Contadores por etapa
   const contAcao = ativos.filter((p) => p.status === 'pendente_pagamento' || p.status === 'pago').length;
@@ -552,7 +642,7 @@ export function renderPedidos() {
     if (state.filtroStatus === 'acao') mensagemVazia = 'Nenhum pedido aguardando ação. Tudo em dia! 👏';
     else if (state.filtroStatus === 'preparando') mensagemVazia = 'Nenhum pedido na cozinha no momento.';
     else if (state.filtroStatus === 'saiu_entrega') mensagemVazia = 'Nenhum pedido na rota de entrega agora.';
-    else if (state.filtroStatus === 'encerrados') mensagemVazia = 'Nenhum pedido encerrado ainda.';
+    else if (state.filtroStatus === 'encerrados') mensagemVazia = 'Nenhum pedido encerrado neste dia.';
 
     container.innerHTML = `
       <div class="painel-vazio">
@@ -1143,6 +1233,11 @@ function irParaAbaDoStatus(novoStatus) {
   };
   const aba = mapa[novoStatus];
   if (!aba) return;
+  if (aba === 'encerrados' && state.diaEncerrados) {
+    state.diaEncerrados = null;
+    state.idsVistos = null;
+    carregarPedidos();
+  }
   state.filtroStatus = aba;
   renderPedidos();
 }
