@@ -1605,6 +1605,89 @@ button.dash-k:hover {
   }
 }
 
+/* ===== Pedidos: card ainda mais compacto no celular ===== */
+@media (max-width: 600px) {
+  #aba-pedidos .card-pedido {
+    padding: 12px;
+  }
+
+  #aba-pedidos .card-topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+  }
+
+  #aba-pedidos .card-topo .badge-status {
+    order: -1;
+    padding: 3px 8px;
+    font-size: 10.5px;
+  }
+
+  #aba-pedidos .card-topo .card-cliente {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  #aba-pedidos .cliente-nome {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.2;
+  }
+
+  #aba-pedidos .cliente-meta {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 3px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  #aba-pedidos .card-financeiro {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  #aba-pedidos .card-financeiro .pagto-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  #aba-pedidos .card-financeiro .pagto-taxa {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: 11.5px;
+  }
+
+  #aba-pedidos .card-financeiro .pagto-total {
+    font-size: 16px;
+    white-space: nowrap;
+  }
+
+  #aba-pedidos .card-acoes button {
+    min-height: 34px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  #aba-pedidos .card-acoes .btn-imprimir {
+    flex: 0 0 40px;
+  }
+
+  #aba-pedidos .card-acoes .btn-cancelar {
+    flex: 0 0 auto;
+  }
+}
+
 /* ===== Produtos Stitch: tema claro ===== */
 
 #aba-produtos {
