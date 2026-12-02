@@ -1688,6 +1688,149 @@ button.dash-k:hover {
   }
 }
 
+
+/* ===== Pedidos: refinamento visual dos cartões ===== */
+
+#aba-pedidos .card-pedido {
+  position: relative;
+  border-left: 4px solid #d9c6bc;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 2px 9px rgba(67, 42, 30, .045);
+}
+
+#aba-pedidos .card-pedido:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 17px rgba(67, 42, 30, .075);
+}
+
+/* Faixa lateral conforme o status */
+#aba-pedidos .card-pedido:not(.card-atraso-alerta):not(.card-atraso-critico):has(.badge-status.badge-laranja-vivo) {
+  border-left-color: #d97732;
+}
+
+#aba-pedidos .card-pedido:not(.card-atraso-alerta):not(.card-atraso-critico):has(.badge-status.badge-amarelo) {
+  border-left-color: #d6a323;
+}
+
+#aba-pedidos .card-pedido:not(.card-atraso-alerta):not(.card-atraso-critico):has(.badge-status.badge-azul) {
+  border-left-color: #4788bd;
+}
+
+#aba-pedidos .card-pedido:not(.card-atraso-alerta):not(.card-atraso-critico):has(.badge-status.badge-laranja) {
+  border-left-color: #d97732;
+}
+
+#aba-pedidos .card-pedido:not(.card-atraso-alerta):not(.card-atraso-critico):has(.badge-status.badge-roxo) {
+  border-left-color: #8870b5;
+}
+
+#aba-pedidos .card-pedido:not(.card-atraso-alerta):not(.card-atraso-critico):has(.badge-status.badge-verde) {
+  border-left-color: #41966b;
+}
+
+#aba-pedidos .card-pedido:not(.card-atraso-alerta):not(.card-atraso-critico):has(.badge-status.badge-cinza) {
+  border-left-color: #aaa4a0;
+}
+
+/* Badges com cores suaves no tema claro */
+#aba-pedidos .badge-status.badge-laranja-vivo {
+  background: #fff1e5;
+  border-color: #f3d2b8;
+  color: #a95019;
+}
+
+#aba-pedidos .badge-status.badge-amarelo {
+  background: #fff8df;
+  border-color: #f0e1a8;
+  color: #89650b;
+}
+
+#aba-pedidos .badge-status.badge-azul {
+  background: #edf5fc;
+  border-color: #cbdff1;
+  color: #326b9b;
+}
+
+#aba-pedidos .badge-status.badge-laranja {
+  background: #fff1e8;
+  border-color: #f2d4c0;
+  color: #a95425;
+}
+
+#aba-pedidos .badge-status.badge-roxo {
+  background: #f3effa;
+  border-color: #ded3ef;
+  color: #70539e;
+}
+
+#aba-pedidos .badge-status.badge-verde {
+  background: #eaf6ee;
+  border-color: #cce7d4;
+  color: #347b50;
+}
+
+#aba-pedidos .badge-status.badge-cinza {
+  background: #f2f1f0;
+  border-color: #e1ddda;
+  color: #746e6a;
+}
+
+/* Hierarquia do cabeçalho */
+#aba-pedidos .card-topo {
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom-color: #f0e7e2;
+}
+
+#aba-pedidos .cliente-nome {
+  color: #35241e;
+  letter-spacing: -.2px;
+}
+
+#aba-pedidos .pedido-hora {
+  color: #76645c;
+  font-weight: 600;
+}
+
+#aba-pedidos .pedido-cod {
+  font-weight: 800;
+}
+
+/* Blocos internos mais leves */
+#aba-pedidos .card-endereco,
+#aba-pedidos .card-obs-geral {
+  border: 1px solid #f1e7e1;
+  background: #fffaf7;
+}
+
+#aba-pedidos .card-financeiro {
+  border-color: #eee3dd;
+  background: #fffaf7;
+}
+
+#aba-pedidos .pagto-total {
+  color: #38251e;
+}
+
+#aba-pedidos .card-acoes button {
+  cursor: pointer;
+}
+
+#aba-pedidos .card-acoes .btn-acao-principal {
+  box-shadow: 0 2px 5px rgba(159, 60, 22, .16);
+}
+
+@media (max-width: 600px) {
+  #aba-pedidos .card-pedido {
+    border-radius: 12px;
+  }
+
+  #aba-pedidos .card-topo {
+    padding-bottom: 10px;
+  }
+}
+
 /* ===== Menu e fundo do admin: tema claro Stitch ===== */
 body:has(#tela-admin:not(.hidden)) {
   background: #fff8f5;
@@ -1834,48 +1977,159 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   color: #221a14;
 }
 
-/* ===== Resumo financeiro da aba Pedidos ===== */
+/* ===== Resumo financeiro compacto da aba Pedidos ===== */
 
 #aba-pedidos .resumo-faturamento-dia {
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin: 14px 0 18px;
-  padding: 16px 18px;
+  gap: 8px;
+  margin: 8px 0 12px;
+  padding: 10px 14px;
+  min-height: 66px;
   border: 1px solid #f0dfd7;
-  border-radius: 16px;
+  border-radius: 13px;
   background: linear-gradient(120deg, #ffffff, #fff2e9);
   color: #38251e;
 }
 
 #aba-pedidos .resumo-faturamento-dia .resumo-label {
   display: block;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
   color: #88766e;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
 }
 
 #aba-pedidos .resumo-faturamento-dia .resumo-valor {
   display: block;
   color: #9f3c16;
-  font-size: 25px;
+  font-size: 22px;
+  line-height: 1.15;
   font-weight: 800;
-  letter-spacing: -0.8px;
+  letter-spacing: -0.6px;
 }
 
 #aba-pedidos .resumo-faturamento-dia .resumo-quantidade {
+  flex-shrink: 0;
   color: #88766e;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
 }
 
-@media (max-width: 480px) {
+
+/* ===== Pedidos: compactação real dos cartões e faturamento ===== */
+
+#aba-pedidos .card-pedido {
+  padding: 12px;
+  margin-bottom: 0;
+}
+
+#aba-pedidos .card-topo {
+  gap: 6px 8px;
+  padding-bottom: 8px;
+}
+
+#aba-pedidos .cliente-meta {
+  gap: 5px;
+  margin-top: 3px;
+}
+
+#aba-pedidos .lista-itens {
+  gap: 4px;
+  margin: 8px 0;
+}
+
+#aba-pedidos .item-linha {
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+#aba-pedidos .card-endereco,
+#aba-pedidos .card-obs-geral {
+  margin-top: 7px;
+  padding: 7px 9px;
+  line-height: 1.4;
+}
+
+#aba-pedidos .card-financeiro {
+  gap: 5px;
+  margin-top: 8px;
+  padding: 8px 10px;
+}
+
+#aba-pedidos .pagto-total {
+  padding-top: 6px;
+  font-size: 14px;
+}
+
+#aba-pedidos .card-acoes {
+  gap: 6px;
+  margin-top: 8px;
+}
+
+#aba-pedidos .card-acoes button {
+  min-height: 32px;
+}
+
+#aba-pedidos .card-acoes .btn-acao-principal {
+  min-height: 36px;
+}
+
+#aba-pedidos .resumo-faturamento-dia {
+  min-height: 48px;
+  margin: 6px 0 9px;
+  padding: 6px 11px;
+  border-radius: 10px;
+}
+
+#aba-pedidos .resumo-faturamento-dia .resumo-label {
+  margin-bottom: 0;
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+#aba-pedidos .resumo-faturamento-dia .resumo-valor {
+  font-size: 18px;
+  line-height: 1.15;
+}
+
+#aba-pedidos .resumo-faturamento-dia .resumo-quantidade {
+  font-size: 11px;
+}
+
+@media (max-width: 600px) {
+  #aba-pedidos .card-pedido {
+    padding: 10px;
+  }
+
+  #aba-pedidos .card-topo {
+    padding-bottom: 7px;
+  }
+
+  #aba-pedidos .card-financeiro {
+    padding: 7px 9px;
+  }
+
+  #aba-pedidos .card-acoes button {
+    min-height: 32px;
+  }
+
+  #aba-pedidos .card-acoes .btn-acao-principal {
+    min-height: 36px;
+  }
+
   #aba-pedidos .resumo-faturamento-dia {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 5px;
+    min-height: 44px;
+    padding: 5px 9px;
+  }
+
+  #aba-pedidos .resumo-faturamento-dia .resumo-valor {
+    font-size: 17px;
   }
 }
 
