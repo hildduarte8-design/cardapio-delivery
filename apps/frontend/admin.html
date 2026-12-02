@@ -1834,6 +1834,51 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   color: #221a14;
 }
 
+/* ===== Resumo financeiro da aba Pedidos ===== */
+
+#aba-pedidos .resumo-faturamento-dia {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 14px 0 18px;
+  padding: 16px 18px;
+  border: 1px solid #f0dfd7;
+  border-radius: 16px;
+  background: linear-gradient(120deg, #ffffff, #fff2e9);
+  color: #38251e;
+}
+
+#aba-pedidos .resumo-faturamento-dia .resumo-label {
+  display: block;
+  margin-bottom: 4px;
+  color: #88766e;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#aba-pedidos .resumo-faturamento-dia .resumo-valor {
+  display: block;
+  color: #9f3c16;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+}
+
+#aba-pedidos .resumo-faturamento-dia .resumo-quantidade {
+  color: #88766e;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  #aba-pedidos .resumo-faturamento-dia {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+}
+
 /* ===== Produtos Stitch: tema claro ===== */
 
 #aba-produtos {
@@ -2984,7 +3029,10 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
         </button>
       </div>
 
-        <!-- Fases dos pedidos: abas com ícone (a ativa se expande) -->
+      <!-- Resumo financeiro do dia operacional -->
+      <div id="resumo-faturamento-dia" class="resumo-faturamento-dia" aria-live="polite"></div>
+
+      <!-- Fases dos pedidos: abas com ícone (a ativa se expande) -->
       <div class="filtros-scroll fases" role="group" aria-label="Filtrar pedidos por etapa">
         <button data-status-filtro="Ativos" class="filtro-chip ativo" aria-pressed="true" title="">
           <span class="fase-icone" aria-hidden="true">📋</span>

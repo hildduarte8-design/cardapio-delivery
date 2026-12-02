@@ -568,6 +568,26 @@ export function renderPedidos() {
   const encerrados = state.pedidos.filter((p) => ENCERRADOS.includes(p.status));
   atualizarBarraDia(encerrados);
 
+  // Faturamento bruto dos pedidos entregues no dia selecionado
+  const barraFaturamento = $('resumo-faturamento-dia');
+  if (barraFaturamento) {
+    const entreguesDia = encerrados.filter((p) => p.status === 'entregue');
+    const totalDia = entreguesDia.reduce(
+      (soma, p) => soma + (Number(p.total) || 0),
+      0
+    );
+
+    barraFaturamento.innerHTML = `
+      <div>
+        <span class="resumo-label">Faturamento do dia</span>
+        <strong class="resumo-valor">${brl.format(totalDia)}</strong>
+      </div>
+      <span class="resumo-quantidade">
+        ${entreguesDia.length} pedido${entreguesDia.length === 1 ? '' : 's'} entregue${entreguesDia.length === 1 ? '' : 's'}
+      </span>
+    `;
+  }
+
   // Contadores por etapa
   const contAcao = ativos.filter((p) => p.status === 'pendente_pagamento' || p.status === 'pago').length;
   const contPreparo = ativos.filter((p) => p.status === 'preparando').length;
