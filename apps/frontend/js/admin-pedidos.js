@@ -1163,6 +1163,18 @@ async function aceitarPedido(pedido) {
 function configurarEventos() {
     // Cada toque tenta liberar o áudio de novo (o navegador pode pausá-lo sozinho)
   document.addEventListener('click', desbloquearAudio);
+
+  // Fecha os menus de opções ao clicar fora deles.
+  document.addEventListener('click', (evento) => {
+    if (!(evento.target instanceof Element)) return;
+
+    document.querySelectorAll('.menu-acoes-pedido[open]').forEach((menu) => {
+      if (!menu.contains(evento.target)) {
+        menu.open = false;
+      }
+    });
+  });
+
   document.addEventListener('touchstart', desbloquearAudio);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;
