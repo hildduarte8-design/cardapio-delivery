@@ -2039,14 +2039,14 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
 }
 
 #aba-pedidos .lista-itens {
-  gap: 4px;
-  margin: 8px 0;
+  gap: 3px;
+  margin: 7px 0;
 }
 
 #aba-pedidos .item-linha {
   gap: 6px;
-  font-size: 12px;
-  line-height: 1.3;
+  font-size: 12.5px;
+  line-height: 1.35;
 }
 
 #aba-pedidos .card-endereco,
@@ -2157,7 +2157,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   min-height: 38px;
 }
 
-#aba-pedidos .card-acoes .btn-cancelar {
+#aba-pedidos .card-acoes > .btn-cancelar {
   flex: 0 0 auto;
   min-height: 38px;
   padding: 0 12px;
@@ -2242,6 +2242,43 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   #aba-pedidos .menu-acoes-pedido summary {
     min-height: 38px;
   }
+}
+
+
+/* ===== Pedidos: ações no padrão Stitch ===== */
+
+#aba-pedidos .card-acoes .btn-zap {
+  flex: 0 1 auto;
+  min-width: 38px;
+  max-width: 150px;
+  min-height: 38px;
+  padding: 0 10px;
+  overflow: hidden;
+  border: 1px solid #cce8df;
+  border-radius: 9px;
+  background: #f0faf6;
+  color: #187653;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+#aba-pedidos .card-acoes .btn-zap:hover {
+  background: #e2f5ec;
+}
+
+#aba-pedidos .menu-acoes-lista .btn-cancelar {
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 10px;
+  border: 1px solid #f0d1cd;
+  background: #fff7f6;
+  color: #b13c32;
+}
+
+#aba-pedidos .menu-acoes-lista .btn-cancelar:hover {
+  background: #feeceb;
 }
 
 /* ===== Produtos Stitch: tema claro ===== */

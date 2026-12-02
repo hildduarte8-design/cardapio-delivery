@@ -780,30 +780,20 @@ export function renderPedidos() {
               : ''
           }
 
-          ${
-            encerrado
-              ? ''
-              : `
-                <button
-                  data-cancelar="${esc(pedido.id)}"
-                  class="btn-acao-sec btn-cancelar"
-                  ${estaProcessando ? 'disabled' : ''}
-                  title="Cancelar pedido"
-                >
-                  Cancelar
-                </button>
-              `
-          }
+          <button
+            data-zap="${esc(pedido.id)}"
+            class="btn-acao-sec btn-zap"
+            title="Avisar o cliente pelo WhatsApp"
+            aria-label="Avisar o cliente pelo WhatsApp"
+          >
+            💬 ${rotuloAvisoZap(pedido)}
+          </button>
 
           <details class="menu-acoes-pedido">
             <summary title="Mais opções" aria-label="Mais opções do pedido">
               <span aria-hidden="true">⋮</span>
             </summary>
             <div class="menu-acoes-lista">
-              <button data-zap="${esc(pedido.id)}" class="btn-zap">
-                💬 ${rotuloAvisoZap(pedido)}
-              </button>
-
               ${(ehRetirada(pedido) || encerrado) ? '' : `
                 <button data-entregador="${esc(pedido.id)}">
                   🛵 Enviar ao entregador
@@ -816,6 +806,17 @@ export function renderPedidos() {
               <button data-imprimir="${esc(pedido.id)}" class="btn-comanda">
                 🖨️ Imprimir comanda
               </button>
+
+              ${encerrado ? '' : `
+                <button
+                  data-cancelar="${esc(pedido.id)}"
+                  class="btn-cancelar"
+                  ${estaProcessando ? 'disabled' : ''}
+                  title="Cancelar pedido"
+                >
+                  Cancelar pedido
+                </button>
+              `}
             </div>
           </details>
         </div>
@@ -1184,7 +1185,7 @@ function configurarEventos() {
       const menuAberto = evento.target.closest('.menu-acoes-pedido');
       if (
         menuAberto &&
-        evento.target.closest('[data-zap], [data-entregador], [data-copiar-local], [data-imprimir]')
+        evento.target.closest('[data-zap], [data-entregador], [data-copiar-local], [data-imprimir], [data-cancelar]')
       ) {
         menuAberto.open = false;
       }
