@@ -389,7 +389,7 @@
         <h2>Pagamento</h2>
         <div id="opcoes-pagto" role="radiogroup" aria-label="Forma de pagamento">
           <label class="opcao"><input type="radio" name="pagto" value="pix" /><span><strong>Pix</strong><small id="pix-sub">A loja envia a chave Pix pelo seu WhatsApp</small></span></label>
-          <label class="opcao"><input type="radio" name="pagto" value="dinheiro" /><span><strong>Dinheiro</strong><small>Pague na entrega</small></span></label>
+          <label class="opcao"><input type="radio" name="pagto" value="dinheiro" /><span><strong>Dinheiro</strong><small>Pague ao receber</small></span></label>
           <label class="opcao"><input type="radio" name="pagto" value="cartao" /><span><strong>Cartão</strong><small>Débito ou crédito, na entrega</small></span></label>
         </div>
         <div id="area-troco" class="hidden">
@@ -1257,6 +1257,7 @@ function restaurarTentativaPendente() {
 
     function htmlPagamento(c, estado) {
       const chave = restauranteInfo.chave_pix;
+      const quando = c.retirada === true ? 'na retirada' : (c.retirada === false ? 'na entrega' : 'ao receber');
       if (c.forma === 'pix' && estado === 'confirmado') {
         return `<div class="pix-box"><h3>✅ Pix confirmado pela loja</h3><small>Valor: <strong>${c.total}</strong></small></div>`;
       }
@@ -1275,9 +1276,9 @@ function restaurarTentativaPendente() {
         return '<div class="pix-box"><h3>Pagamento por Pix</h3><small>A loja vai enviar a chave Pix pelo seu WhatsApp em instantes.</small></div>';
       }
       if (c.forma === 'dinheiro') {
-        return `<div class="pix-box"><h3>Pagamento em dinheiro</h3><small>Pague na entrega${c.troco ? ` · troco para ${brl.format(c.troco)}` : ''}.</small></div>`;
+        return `<div class="pix-box"><h3>Pagamento em dinheiro</h3><small>Pague ${quando}${c.troco ? ` · troco para ${brl.format(c.troco)}` : ''}.</small></div>`;
       }
-      return '<div class="pix-box"><h3>Pagamento no cartão</h3><small>Débito ou crédito, na entrega.</small></div>';
+      return `<div class="pix-box"><h3>Pagamento no cartão</h3><small>Débito ou crédito, ${quando}.</small></div>`;
     }
 
     function pintarAcompanhamento(d) {
@@ -1316,7 +1317,9 @@ function restaurarTentativaPendente() {
         return `<li class="${cls}"><span class="bolinha"></span><span class="nome">${esc(nome)}</span></li>`;
       }).join('');
       const estado = cancelado ? 'cancelado' : (c.forma === 'pix' && d.status !== 'pendente_pagamento' ? 'confirmado' : 'pendente');
-      if (estado !== c.estadoPagamento) {
+      const retirada = passos.some(p => /retir/i.test(String(p)));
+      if (estado !== c.estadoPagamento || retirada !== c.retirada) {
+        c.retirada = retirada;
         $('acomp-pagamento').innerHTML = estado === 'cancelado' ? '' : htmlPagamento(c, estado);
         c.estadoPagamento = estado;
       }
