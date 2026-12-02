@@ -504,7 +504,7 @@ export async function carregarPedidos() {
   state.idsVistos = new Set(lista.map((pedido) => String(pedido.id)));
   state.pedidos = lista;
   atualizarAlarme();
-  renderPedidos();
+  renderPedidos(false);
 }
 
 export function iniciarPedidos() {
@@ -560,7 +560,10 @@ function pesoPrioridade(pedido) {
   return 5;
 }
 
-export function renderPedidos() {
+let ouvinteMenuInstalado = false;
+
+// forcar=false: render automatico (timer/Realtime), respeita menu aberto
+export function renderPedidos(forcar = true) {
   // Preserva a rolagem da tela durante atualizações automáticas
   const scrollAtual = window.scrollY;
 
@@ -656,6 +659,23 @@ export function renderPedidos() {
 
   const container = $('lista-pedidos');
   if (!container) return;
+
+  // Menu "Mais opcoes" aberto: nao repinta a lista no render automatico
+  if (!forcar && container.querySelector('.menu-acoes-pedido[open]')) {
+    state.renderPendente = true;
+    if (!ouvinteMenuInstalado) {
+      ouvinteMenuInstalado = true;
+      // 'toggle' nao borbulha: captura no container, vale para todos os menus
+      container.addEventListener('toggle', (e) => {
+        if (e.target.open || !state.renderPendente) return;
+        state.renderPendente = false;
+        renderPedidos();
+      }, true);
+    }
+    window.scrollTo({ top: scrollAtual, behavior: 'instant' });
+    return;
+  }
+  state.renderPendente = false;
 
   if (!lista.length) {
     let mensagemVazia = 'Nenhum pedido ativo no momento.';
