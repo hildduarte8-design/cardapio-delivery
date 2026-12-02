@@ -1060,6 +1060,7 @@ function configurarEventos() {
         const status = statusDe(pedido);
                 if (status?.soAceitar) {
           await aceitarPedido(pedido);
+          irParaAbaDoStatus('preparando');
           return;
         }
         if (status?.prox) {
@@ -1068,6 +1069,7 @@ function configurarEventos() {
             status.prox,
             STATUS[status.prox]?.rotulo || 'Status atualizado'
           );
+          irParaAbaDoStatus(status.prox);
         }
         return;
       }
@@ -1128,6 +1130,21 @@ function configurarEventos() {
       }
     });
   }
+}
+
+function irParaAbaDoStatus(novoStatus) {
+  const mapa = {
+    pendente_pagamento: 'acao',
+    pago: 'acao',
+    preparando: 'preparando',
+    saiu_entrega: 'saiu_entrega',
+    pronto_retirada: 'saiu_entrega',
+    entregue: 'encerrados'
+  };
+  const aba = mapa[novoStatus];
+  if (!aba) return;
+  state.filtroStatus = aba;
+  renderPedidos();
 }
 
 let eventosConfigurados = false;

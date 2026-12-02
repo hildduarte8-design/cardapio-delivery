@@ -1552,6 +1552,59 @@ button.dash-k:hover {
   }
 }
 
+/* ===== Pedidos: contraste dos itens e card compacto no celular ===== */
+#aba-pedidos .lista-itens {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+#aba-pedidos .item-linha,
+#aba-pedidos .item-nome {
+  color: #3b2c25;
+}
+
+#aba-pedidos .card-endereco,
+#aba-pedidos .card-endereco .end-texto,
+#aba-pedidos .card-endereco strong {
+  color: #55433b;
+}
+
+@media (max-width: 600px) {
+  #aba-pedidos .lista-itens {
+    gap: 4px;
+    margin: 10px 0;
+  }
+
+  #aba-pedidos .item-linha {
+    font-size: 12.5px;
+    line-height: 1.35;
+  }
+
+  #aba-pedidos .card-endereco,
+  #aba-pedidos .card-financeiro {
+    padding: 8px 10px;
+    margin: 8px 0;
+  }
+
+  #aba-pedidos .card-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  #aba-pedidos .card-acoes .btn-acao-principal {
+    flex: 1 1 100%;
+  }
+
+  #aba-pedidos .card-acoes button:not(.btn-acao-principal) {
+    flex: 1 1 auto;
+    min-height: 36px;
+    padding: 0 10px;
+  }
+}
+
 /* ===== Produtos Stitch: tema claro ===== */
 
 #aba-produtos {
