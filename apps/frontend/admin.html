@@ -1794,6 +1794,46 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   color: #8a6f63;
 }
 
+/* ===== Admin: icones do menu e titulo de Pedidos ===== */
+#tela-admin .nav-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  line-height: 1.1;
+}
+#tela-admin .nav-tab .nav-ico {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#tela-admin .nav-tab .nav-rot {
+  font-size: 11px;
+  font-weight: 600;
+}
+@media (min-width: 1024px) {
+  #tela-admin .nav-tab {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+  #tela-admin .nav-tab .nav-rot { font-size: 14px; }
+  #tela-admin .nav-tab .tab-badge { margin-left: auto; }
+}
+#tela-admin .titulo-aba-pedidos {
+  margin: 4px 2px 12px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #221a14;
+}
+
 /* ===== Produtos Stitch: tema claro ===== */
 
 #aba-produtos {
@@ -2907,13 +2947,13 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
       </header>
 
       <nav id="abas" class="nav-abas" aria-label="Seções do painel">
-        <button data-aba="painel" class="nav-tab">Painel</button>
+        <button data-aba="painel" class="nav-tab"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><polyline points="7 15 11 10 14 13 20 6"/></svg><span class="nav-rot">Painel</span></button>
         <button data-aba="pedidos" class="nav-tab ativa" aria-current="page">
-          Pedidos<span id="badge-pedidos" class="hidden tab-badge"></span>
+          <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="13" rx="1.5"/></svg><span class="nav-rot">Pedidos</span><span id="badge-pedidos" class="hidden tab-badge"></span>
         </button>
-        <button data-aba="produtos" class="nav-tab">Cardápio</button>
-        <button data-aba="clientes" class="nav-tab">Clientes</button>
-        <button data-aba="gestao" class="nav-tab">Gestão</button>
+        <button data-aba="produtos" class="nav-tab"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg><span class="nav-rot">Cardápio</span></button>
+        <button data-aba="clientes" class="nav-tab"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.6"/><path d="M17 14.2c2.6.2 4.5 2 4.5 4.8"/></svg><span class="nav-rot">Clientes</span></button>
+        <button data-aba="gestao" class="nav-tab"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5L4.5 4h15L21 9.5"/><path d="M3 9.5a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/><path d="M10 20v-5h4v5"/></svg><span class="nav-rot">Gestão</span></button>
       </nav>
 
       <button id="btn-sair" class="btn-sair">Sair</button>
@@ -2935,6 +2975,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
     <!-- ================= ABA PEDIDOS ================= -->
     <div id="aba-pedidos">
       
+      <h2 class="titulo-aba-pedidos">Pedidos</h2>
       <!-- Barra de Controle (Novo pedido e Som) -->
       <div class="barra-controle-pedidos">
         <button id="btn-novo-pedido" type="button" class="btn-novo-pedido">＋ Novo pedido</button>
