@@ -2309,6 +2309,17 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   }
 }
 
+/* ===== Pedidos: painel de ponta a ponta no celular ===== */
+
+@media (max-width: 600px) {
+  #aba-pedidos {
+    width: calc(100% + 16px);
+    margin-inline: -8px;
+    padding: 4px 0;
+    border-radius: 0;
+  }
+}
+
 /* ===== Produtos Stitch: tema claro ===== */
 
 #aba-produtos {
