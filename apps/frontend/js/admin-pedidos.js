@@ -562,6 +562,27 @@ function pesoPrioridade(pedido) {
 
 let ouvinteMenuInstalado = false;
 
+// Frete mostrado na linha do endereco (so pedidos de entrega)
+function freteResumo(pedido) {
+  const valor = brl.format(Number(pedido.taxa_entrega) || 0);
+  const km = pedido.distancia_km
+    ? ' · ' + Number(pedido.distancia_km).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' km'
+    : '';
+  return `🛵 ${valor}${km}`;
+}
+
+// Avisos que continuam no bloco financeiro: frete estimado e desconto
+function avisosFinanceiro(pedido) {
+  const partes = [];
+  if (!ehRetirada(pedido) && /estimad/i.test(pedido.frete_tipo || '')) {
+    partes.push('⚠️ frete estimado, confirmar');
+  }
+  if (descontoDe(pedido) > 0) {
+    partes.push(`desconto −${brl.format(descontoDe(pedido))}${pedido.desconto_motivo ? ` (${esc(pedido.desconto_motivo)})` : ''}`);
+  }
+  return partes.join(' · ');
+}
+
 // forcar=false: render automatico (timer/Realtime), respeita menu aberto
 export function renderPedidos(forcar = true) {
   // Preserva a rolagem da tela durante atualizações automáticas
@@ -758,7 +779,8 @@ export function renderPedidos(forcar = true) {
               : `<span class="end-icone">📍</span>
                  <span class="end-texto">
                    <strong>${esc(nomeBairroPedido(pedido))}</strong> — ${esc(pedido.endereco_completo)}
-                 </span>`
+                 </span>
+                 <span class="end-frete">${freteResumo(pedido)}</span>`
           }
         </div>
 
@@ -772,15 +794,7 @@ export function renderPedidos(forcar = true) {
           <div class="pagto-info">
             <span class="pagto-forma">${esc(rotuloPagamento(pedido))}</span>
             ${clienteAvisouPagamento(pedido) ? '<span class="pagto-forma" style="color:#b45309;font-weight:700">💬 Cliente avisou que pagou</span>' : ''}
-            <span class="pagto-taxa">${
-              ehRetirada(pedido)
-                ? 'sem entrega'
-                : `entrega ${brl.format(Number(pedido.taxa_entrega) || 0)}${pedido.distancia_km ? ' · ' + Number(pedido.distancia_km).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' km' : ''}${/estimad/i.test(pedido.frete_tipo || '') ? ' · ⚠️ frete estimado, confirmar' : ''}`
-              }${
-              descontoDe(pedido) > 0
-                ? ` · desconto −${brl.format(descontoDe(pedido))}${pedido.desconto_motivo ? ` (${esc(pedido.desconto_motivo)})` : ''}`
-                : ''
-            }</span>
+            ${avisosFinanceiro(pedido) ? `<span class="pagto-taxa">${avisosFinanceiro(pedido)}</span>` : ''}
           </div>
           <strong class="pagto-total">${brl.format(Number(pedido.total) || 0)}</strong>
         </div>
