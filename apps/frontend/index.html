@@ -598,21 +598,27 @@
       if (!area) {
         area = document.createElement('div');
         area.id = 'estado-funcionamento';
-        area.style.cssText = 'display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:9px;';
+        area.style.cssText = 'position:absolute;z-index:5;top:12px;right:12px;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;max-width:calc(100% - 24px);';
 
         const status = document.createElement('span');
         status.id = 'status-loja';
-        status.style.cssText = 'display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:6px 10px;border-radius:20px;';
+        status.style.cssText = 'display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:6px 9px;border-radius:20px;white-space:nowrap;background:rgba(255,255,255,.94);box-shadow:0 1px 5px rgba(0,0,0,.12);';
 
         const contato = document.createElement('a');
         contato.id = 'contato-loja';
         contato.textContent = 'Falar pelo WhatsApp';
         contato.target = '_blank';
         contato.rel = 'noopener noreferrer';
-        contato.style.cssText = 'display:none;text-decoration:none;font-size:12px;font-weight:700;padding:7px 11px;border-radius:20px;background:#9f3c16;color:#fff;';
+        contato.style.cssText = 'display:none;text-decoration:none;font-size:11px;font-weight:700;padding:7px 9px;border-radius:20px;background:#9f3c16;color:#fff;white-space:nowrap;box-shadow:0 1px 5px rgba(0,0,0,.12);';
 
         area.append(status, contato);
-        info.parentElement.appendChild(area);
+        const banner = $('area-banner');
+        banner.style.position = 'relative';
+        banner.style.minHeight = 'clamp(150px, 42vw, 190px)';
+        if (!banner.querySelector('img')) {
+          banner.style.background = 'linear-gradient(135deg, var(--cor, #9f3c16), #57220f)';
+        }
+        banner.appendChild(area);
       }
 
       const status = $('status-loja');
