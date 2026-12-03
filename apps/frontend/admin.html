@@ -2288,6 +2288,27 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   margin-left: auto;
 }
 
+/* ===== Pedidos: acoes em uma linha no celular ===== */
+
+@media (max-width: 600px) {
+  #aba-pedidos .card-acoes {
+    flex-wrap: nowrap;
+  }
+
+  #aba-pedidos .card-acoes button.btn-acao-principal {
+    flex: 1 0 auto;
+    min-width: 0;
+    padding: 0 10px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  #aba-pedidos .card-acoes button.btn-zap {
+    flex: 0 1 auto;
+    padding: 0 8px;
+  }
+}
+
 /* ===== Produtos Stitch: tema claro ===== */
 
 #aba-produtos {
