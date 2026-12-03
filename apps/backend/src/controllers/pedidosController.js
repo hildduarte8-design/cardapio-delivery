@@ -3,6 +3,7 @@
 import { createHash } from 'node:crypto';
 import { supabaseAdmin } from '../config/supabase.js';
 import { calcularFrete, FreteError } from '../services/frete.js';
+import { verificarLojaAberta } from '../services/funcionamento.js';
 import {
   MAX_ITENS,
   MAX_QTD_POR_ITEM,
@@ -75,7 +76,8 @@ function respostaConflito(res) {
  */
 export function criarControladorPedidos({
   db = supabaseAdmin,
-  calcularFreteFn = calcularFrete
+  calcularFreteFn = calcularFrete,
+  verificarFuncionamentoFn = verificarLojaAberta
 } = {}) {
   async function criarPedido(req, res) {
     try {
@@ -347,7 +349,7 @@ export function criarControladorPedidos({
       // 6. Restaurante
       const { data: restaurante, error: restErro } = await db
         .from('restaurantes')
-        .select('id, nome, ativo, loja_lat, loja_lon, taxa_base, valor_km, raio_max_km, frete_por_distancia')
+        .select('id, nome, ativo, loja_lat, loja_lon, taxa_base, valor_km, raio_max_km, frete_por_distancia, horarios')
         .eq('id', restauranteId)
         .maybeSingle();
 
@@ -380,6 +382,15 @@ export function criarControladorPedidos({
           422,
           'O restaurante está com as operações encerradas.',
           'RESTAURANTE_INATIVO'
+        );
+      }
+
+      if (!verificarFuncionamentoFn(restaurante.horarios)) {
+        return respostaErro(
+          res,
+          422,
+          'A loja está fechada neste horário. Consulte os horários de funcionamento e tente novamente.',
+          'RESTAURANTE_FECHADO'
         );
       }
 

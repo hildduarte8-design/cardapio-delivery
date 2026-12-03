@@ -108,9 +108,9 @@ function freteFalso(taxa = 8, tipo = 'bairro') {
   return fn;
 }
 
-async function enviar(corpo, { tabelas = tabelasPadrao(), frete = freteFalso() } = {}) {
+async function enviar(corpo, { tabelas = tabelasPadrao(), frete = freteFalso(), verificarFuncionamentoFn } = {}) {
   const db = criarBancoFalso(tabelas);
-  const { criarPedido } = criarControladorPedidos({ db, calcularFreteFn: frete });
+  const { criarPedido } = criarControladorPedidos({ db, calcularFreteFn: frete, verificarFuncionamentoFn });
   const res = resFalso();
   await criarPedido({ body: corpo }, res);
   return { res, db, frete };
@@ -234,6 +234,18 @@ test('restaurante inativo: 422', async () => {
   assert.equal(res.statusCode, 422);
   assert.equal(res.body.codigo, 'RESTAURANTE_INATIVO');
   assert.equal(db.inseridos.length, 0);
+});
+
+
+test('loja fechada recusa novo pedido sem gravar nada', async () => {
+  const { res, db, frete } = await enviar(pedidoValido(), {
+    verificarFuncionamentoFn: () => false
+  });
+
+  assert.equal(res.statusCode, 422);
+  assert.equal(res.body.codigo, 'RESTAURANTE_FECHADO');
+  assert.equal(db.inseridos.length, 0);
+  assert.equal(frete.chamadas.length, 0);
 });
 
 // ---- testes: validação de entrada ------------------------------------------
