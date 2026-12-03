@@ -623,8 +623,196 @@ function montarCartaoChavePix() {
   cartao.append(rotulo, campo, dica, salvar);
   bloco.before(cartao);
   montarCartaoPrevisao();
+  montarCartaoHorarios();
 
   preencherChavePix();
+}
+
+// ---------- Horário de funcionamento ----------
+const DIAS_HORARIOS = [
+  ['0', 'Domingo'],
+  ['1', 'Segunda-feira'],
+  ['2', 'Terça-feira'],
+  ['3', 'Quarta-feira'],
+  ['4', 'Quinta-feira'],
+  ['5', 'Sexta-feira'],
+  ['6', 'Sábado']
+];
+
+function preencherHorarios() {
+  const r = state.rest;
+  if (!r || !$('cartao-horarios')) return;
+
+  const horarios = r.horarios && typeof r.horarios === 'object'
+    ? r.horarios
+    : null;
+
+  DIAS_HORARIOS.forEach(([dia]) => {
+    const configuracao = horarios?.[dia];
+    const aberto = configuracao?.aberto !== false;
+    const campoAberto = $(`chk-horario-${dia}`);
+    const campoAbre = $(`horario-abre-${dia}`);
+    const campoFecha = $(`horario-fecha-${dia}`);
+
+    if (campoAberto) campoAberto.checked = aberto;
+    if (campoAbre) campoAbre.value = configuracao?.abre || '';
+    if (campoFecha) campoFecha.value = configuracao?.fecha || '';
+
+    const linha = $(`linha-horario-${dia}`);
+    if (linha) linha.classList.toggle('horario-fechado', !aberto);
+    if (campoAbre) campoAbre.disabled = !aberto;
+    if (campoFecha) campoFecha.disabled = !aberto;
+  });
+
+  const avisoEstado = $('horarios-estado');
+  if (avisoEstado) {
+    avisoEstado.textContent = horarios
+      ? 'Horários configurados. A loja poderá receber pedidos dentro desses períodos.'
+      : 'Sem horários configurados: a loja é considerada aberta o tempo todo.';
+  }
+}
+
+function atualizarLinhaHorario(dia) {
+  const aberto = $(`chk-horario-${dia}`)?.checked === true;
+  const linha = $(`linha-horario-${dia}`);
+  const campoAbre = $(`horario-abre-${dia}`);
+  const campoFecha = $(`horario-fecha-${dia}`);
+
+  if (linha) linha.classList.toggle('horario-fechado', !aberto);
+  if (campoAbre) campoAbre.disabled = !aberto;
+  if (campoFecha) campoFecha.disabled = !aberto;
+}
+
+async function salvarHorarios() {
+  if (!state.rest) return;
+
+  const horarios = {};
+
+  for (const [dia, nome] of DIAS_HORARIOS) {
+    const aberto = $(`chk-horario-${dia}`).checked;
+    const abre = $(`horario-abre-${dia}`).value;
+    const fecha = $(`horario-fecha-${dia}`).value;
+
+    if (!aberto) {
+      horarios[dia] = {
+        aberto: false,
+        abre: null,
+        fecha: null
+      };
+      continue;
+    }
+
+    const formatoValido = (valor) =>
+      /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(valor);
+
+    if (!formatoValido(abre) || !formatoValido(fecha)) {
+      return aviso(
+        `${nome}: informe os horários de abertura e fechamento.`
+      );
+    }
+
+    if (abre === fecha) {
+      return aviso(
+        `${nome}: abertura e fechamento não podem ser iguais.`
+      );
+    }
+
+    horarios[dia] = {
+      aberto: true,
+      abre,
+      fecha
+    };
+  }
+
+  const dados = { horarios };
+  const botao = $('btn-salvar-horarios');
+  botao.disabled = true;
+  botao.textContent = 'Salvando...';
+
+  try {
+    const resultado = await atualizar(
+      'restaurantes',
+      state.rest.id,
+      dados,
+      'Horários de funcionamento salvos!'
+    );
+
+    if (resultado) {
+      Object.assign(state.rest, dados);
+      preencherHorarios();
+    }
+  } finally {
+    botao.disabled = false;
+    botao.textContent = 'Salvar horários';
+  }
+}
+
+function montarCartaoHorarios() {
+  if ($('cartao-horarios')) return;
+
+  const cartaoPix = $('cartao-chave-pix');
+  const botaoCores = $('btn-salvar-cores');
+  if (!cartaoPix || !botaoCores) return;
+
+  const classeCampo = $('input-chave-pix')?.className || '';
+  const cartao = document.createElement('div');
+  cartao.id = 'cartao-horarios';
+  cartao.className = cartaoPix.className;
+  cartao.style.marginBottom = '16px';
+
+  const linhas = DIAS_HORARIOS.map(([dia, nome]) => `
+    <div id="linha-horario-${dia}"
+      style="display:grid;grid-template-columns:minmax(112px,1fr) minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--borda,#e8e1dc)">
+      <label style="display:flex;align-items:center;gap:7px;min-width:0;font-size:14px">
+        <input type="checkbox" id="chk-horario-${dia}"
+          style="width:18px;height:18px;flex-shrink:0">
+        <span>${nome}</span>
+      </label>
+      <input id="horario-abre-${dia}" type="time"
+        aria-label="${nome}: abertura"
+        class="${classeCampo}"
+        style="min-width:0;width:100%;box-sizing:border-box">
+      <input id="horario-fecha-${dia}" type="time"
+        aria-label="${nome}: fechamento"
+        class="${classeCampo}"
+        style="min-width:0;width:100%;box-sizing:border-box">
+    </div>`).join('');
+
+  cartao.innerHTML = `
+    <span class="bloco-label">Horário de funcionamento</span>
+    <p class="placeholder-texto" style="margin:0 0 10px">
+      Defina quando sua loja aceita pedidos. Desmarque os dias em
+      que não abre. É permitido fechar depois da meia-noite,
+      por exemplo, das 18:00 às 02:00.
+    </p>
+    <div style="display:grid;grid-template-columns:minmax(112px,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px;padding:0 0 5px;font-size:12px;font-weight:600;color:var(--texto-secundario,#777)">
+      <span>Dia</span>
+      <span>Abertura</span>
+      <span>Fechamento</span>
+    </div>
+    ${linhas}
+    <p id="horarios-estado" class="placeholder-texto"
+      style="margin:12px 0"></p>
+    <button type="button" id="btn-salvar-horarios"
+      class="${botaoCores.className}">
+      Salvar horários
+    </button>`;
+
+  cartaoPix.after(cartao);
+
+  DIAS_HORARIOS.forEach(([dia]) => {
+    $(`chk-horario-${dia}`).addEventListener(
+      'change',
+      () => atualizarLinhaHorario(dia)
+    );
+  });
+
+  $('btn-salvar-horarios').addEventListener(
+    'click',
+    salvarHorarios
+  );
+
+  preencherHorarios();
 }
 
 // ---------- WhatsApp da loja (usado nos botões de WhatsApp do cardápio) ----------
