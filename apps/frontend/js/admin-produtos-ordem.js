@@ -8,8 +8,8 @@ const fechadas = new Set();
 let ocupado = false;
 
 const catDe = (p) => p.categoria || 'Geral';
-const BTN = 'width:44px;height:44px;flex:none;border:1px solid #3a3a3a;background:#1f1f1f;color:#F2EFE8;border-radius:10px;font-size:15px;cursor:pointer;';
-const CAB = 'display:flex;align-items:center;gap:8px;margin:16px 0 8px;padding:8px 8px 8px 12px;background:#2a2a2a;color:#F2EFE8;border:1px solid #3a3a3a;border-radius:12px;';
+const BTN = 'width:44px;height:44px;flex:none;border:1px solid #f0dfd7;background:#ffffff;color:#38251e;border-radius:10px;font-size:15px;cursor:pointer;';
+const CAB = 'display:flex;align-items:center;gap:8px;margin:16px 0 8px;padding:8px 8px 8px 12px;background:#fff0e8;color:#38251e;border:1px solid #f0dfd7;border-radius:12px;';
 
 function agrupar() {
   const mapa = new Map();

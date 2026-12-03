@@ -2400,6 +2400,12 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   white-space: nowrap;
 }
 
+/* ===== Contraste: cores do tema escuro que sobraram ===== */
+
+#aba-pedidos .tag-tempo.atraso-alerta { color: #b45309; }
+#aba-pedidos .tag-tempo.atraso-critico { color: #b91c1c; }
+#aba-clientes .secao-desc { color: #7a665e; }
+
 /* ===== Produtos Stitch: tema claro ===== */
 
 #aba-produtos {
@@ -3595,7 +3601,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
       <section class="secao-admin">
         <button id="btn-toggle-form" class="secao-titulo" style="width:100%">
           <span>+ Novo produto</span>
-          <span id="seta-form" style="color:var(--suave)">▼</span>
+          <span id="seta-form" style="color:#88766e">▼</span>
         </button>
         <form id="form-produto" class="hidden" style="margin-top:12px; display:flex; flex-direction:column; gap:10px;">
           <input id="p-nome" required maxlength="80" placeholder="Nome do produto" class="input-padrao" />
