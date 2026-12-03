@@ -2320,6 +2320,63 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   }
 }
 
+/* ===== Pedidos: card mais compacto (endereco, financeiro, espacos) ===== */
+
+@media (max-width: 600px) {
+  /* Endereco em 1 linha: bairro sempre visivel, rua trunca com reticencias */
+  #aba-pedidos .card-endereco {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    padding: 6px 8px;
+  }
+
+  #aba-pedidos .card-endereco .end-icone {
+    flex: 0 0 auto;
+  }
+
+  #aba-pedidos .card-endereco .end-texto {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Financeiro sem caixa: so um filete no topo, igual ao do cabecalho do card */
+  #aba-pedidos .card-financeiro {
+    margin-top: 6px;
+    padding: 6px 0 0;
+    border: 0;
+    border-top: 1px solid #f3e9e4;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  #aba-pedidos .card-financeiro .pagto-info {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 1px 8px;
+  }
+
+  #aba-pedidos .card-financeiro .pagto-total {
+    padding-top: 0;
+    font-size: 15px;
+  }
+
+  /* Espacos entre secoes */
+  #aba-pedidos .lista-itens {
+    margin: 6px 0;
+  }
+
+  #aba-pedidos .card-acoes {
+    margin-top: 7px;
+  }
+}
+
 /* ===== Produtos Stitch: tema claro ===== */
 
 #aba-produtos {
