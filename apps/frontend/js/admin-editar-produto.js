@@ -6,7 +6,7 @@ let salvando = false;
 let eventosConfigurados = false;
 
 const ROTULO =
-  'display:block;font-size:12px;font-weight:600;color:#9a9a9a;margin:12px 0 6px';
+  'display:block;font-size:12px;font-weight:600;color:#88766e;margin:12px 0 6px';
 
 function teclaEsc(evento) {
   if (evento.key === 'Escape') fechar();
@@ -31,7 +31,7 @@ function abrir(produto) {
 
   janela.innerHTML = `
     <form id="form-editar-produto" novalidate
-      style="width:100%;max-width:560px;max-height:92vh;overflow:auto;background:#1d1d20;color:#f1f1f1;border-radius:20px 20px 0 0;border:1px solid #2e2e32;padding:16px 16px 20px">
+      style="width:100%;max-width:560px;max-height:92vh;overflow:auto;background:#ffffff;color:#38251e;border-radius:20px 20px 0 0;border:1px solid #f0dfd7;padding:16px 16px 20px">
       <h2 style="font-size:16px;font-weight:700;margin:0">Editar produto</h2>
 
       <label for="ed-nome" style="${ROTULO}">Nome</label>
@@ -50,13 +50,13 @@ function abrir(produto) {
       <input id="ed-preco" class="input-padrao" type="number" step="0.01" min="0.01" inputmode="decimal"
         value="${Number(produto.preco).toFixed(2)}" style="width:100%" />
 
-      <p style="font-size:12px;color:#9a9a9a;margin:12px 0 0">Para trocar a foto, toque na miniatura do produto na lista.</p>
+      <p style="font-size:12px;color:#88766e;margin:12px 0 0">Para trocar a foto, toque na miniatura do produto na lista.</p>
 
       <div style="display:flex;gap:8px;margin-top:16px">
         <button type="button" id="ed-cancelar" class="px-3 py-2 text-xs font-bold rounded-lg border"
-          style="flex:1;color:#f1f1f1;cursor:pointer">Cancelar</button>
+          style="flex:1;color:#38251e;border-color:#f0dfd7;background:#ffffff;cursor:pointer">Cancelar</button>
         <button type="submit" id="ed-salvar" class="px-3 py-2 text-xs font-bold rounded-lg"
-          style="flex:1;background:var(--dourado,#d4a437);color:#1a1a1a;border:0;cursor:pointer">Salvar</button>
+          style="flex:1;background:#9f3c16;color:#ffffff;border:0;cursor:pointer">Salvar</button>
       </div>
     </form>`;
 
