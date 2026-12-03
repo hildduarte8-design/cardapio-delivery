@@ -562,6 +562,14 @@ function pesoPrioridade(pedido) {
 
 let ouvinteMenuInstalado = false;
 
+// Valor do item na linha (mesma regra da comanda: subtotal, ou preco x quantidade)
+function valorDoItem(item) {
+  const preco = Number(item.preco ?? item.preco_unitario) || 0;
+  const subtotal = Number(item.subtotal) || preco * quantidadeDoItem(item);
+  if (!(subtotal > 0)) return '';
+  return `<span class="item-preco">${brl.format(subtotal)}</span>`;
+}
+
 // Frete mostrado na linha do endereco (so pedidos de entrega)
 function freteResumo(pedido) {
   const valor = brl.format(Number(pedido.taxa_entrega) || 0);
@@ -745,6 +753,7 @@ export function renderPedidos(forcar = true) {
         <li class="item-linha">
           <span class="item-qtd">${quantidadeDoItem(item)}x</span>
           <span class="item-nome">${esc(item.nome)}</span>
+          ${valorDoItem(item)}
           ${obs}
         </li>
       `;
