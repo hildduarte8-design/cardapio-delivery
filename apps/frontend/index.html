@@ -483,6 +483,185 @@
       return ((p[0] || nome || '?')[0] + (p[1] ? p[1][0] : '')).toUpperCase();
     }
 
+    // ---------- Funcionamento da loja ----------
+    let lojaAberta = true;
+    let monitoramentoFuncionamentoIniciado = false;
+
+    function obterHorarioLocal() {
+      const partes = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/Sao_Paulo',
+        weekday: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23'
+      }).formatToParts(new Date());
+
+      const valores = {};
+      partes.forEach((p) => {
+        valores[p.type] = p.value;
+      });
+
+      const dias = {
+        Sun: 0, Mon: 1, Tue: 2, Wed: 3,
+        Thu: 4, Fri: 5, Sat: 6
+      };
+
+      return {
+        dia: dias[valores.weekday],
+        minutos: Number(valores.hour) * 60 + Number(valores.minute)
+      };
+    }
+
+    function obterFaixaHorario(dia) {
+      const horarios = restauranteInfo && restauranteInfo.horarios;
+
+      if (!horarios || typeof horarios !== 'object') return null;
+      if (!Object.prototype.hasOwnProperty.call(horarios, String(dia))) return null;
+
+      const faixa = horarios[String(dia)];
+      if (!faixa || typeof faixa !== 'object') return null;
+
+      if (faixa.aberto !== true) {
+        return { aberto: false };
+      }
+
+      const formato = /^([01]\d|2[0-3]):([0-5]\d)$/;
+      const abre = String(faixa.abre || '').match(formato);
+      const fecha = String(faixa.fecha || '').match(formato);
+
+      if (!abre || !fecha) return { aberto: false };
+
+      const inicio = Number(abre[1]) * 60 + Number(abre[2]);
+      const fim = Number(fecha[1]) * 60 + Number(fecha[2]);
+
+      if (inicio === fim) return { aberto: false };
+
+      return { aberto: true, inicio, fim };
+    }
+
+    function verificarLojaAberta() {
+      const horarios = restauranteInfo && restauranteInfo.horarios;
+
+      if (!horarios || typeof horarios !== 'object') return true;
+
+      const diasConfigurados = Object.keys(horarios).filter((d) =>
+        /^[0-6]$/.test(d)
+      );
+
+      if (diasConfigurados.length === 0) return true;
+
+      const agora = obterHorarioLocal();
+      const hoje = obterFaixaHorario(agora.dia);
+      const ontem = obterFaixaHorario((agora.dia + 6) % 7);
+
+      // Expediente iniciado no dia anterior e que atravessa a meia-noite.
+      if (
+        ontem &&
+        ontem.aberto &&
+        ontem.inicio > ontem.fim &&
+        agora.minutos < ontem.fim
+      ) {
+        return true;
+      }
+
+      // Dia sem configuração individual mantém o comportamento aberto.
+      if (!hoje) return true;
+      if (!hoje.aberto) return false;
+
+      if (hoje.inicio < hoje.fim) {
+        return agora.minutos >= hoje.inicio &&
+          agora.minutos < hoje.fim;
+      }
+
+      // Expediente que começa hoje e termina amanhã.
+      return agora.minutos >= hoje.inicio;
+    }
+
+    function aplicarBloqueioVisualFuncionamento() {
+      const barra = $('barra-carrinho');
+      if (!barra) return;
+
+      if (!lojaAberta) {
+        barra.classList.add('hidden');
+        barra.dataset.bloqueadaFuncionamento = '1';
+      } else if (barra.dataset.bloqueadaFuncionamento === '1' && !$('barra-busca').classList.contains('hidden')) {
+        barra.classList.remove('hidden');
+        delete barra.dataset.bloqueadaFuncionamento;
+      }
+    }
+
+    function renderEstadoFuncionamento() {
+      const info = $('info-entrega');
+      if (!info || !info.parentElement) return;
+
+      let area = $('estado-funcionamento');
+      if (!area) {
+        area = document.createElement('div');
+        area.id = 'estado-funcionamento';
+        area.style.cssText = 'display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:9px;';
+
+        const status = document.createElement('span');
+        status.id = 'status-loja';
+        status.style.cssText = 'display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:6px 10px;border-radius:20px;';
+
+        const contato = document.createElement('a');
+        contato.id = 'contato-loja';
+        contato.textContent = 'Falar pelo WhatsApp';
+        contato.target = '_blank';
+        contato.rel = 'noopener noreferrer';
+        contato.style.cssText = 'display:none;text-decoration:none;font-size:12px;font-weight:700;padding:7px 11px;border-radius:20px;background:#9f3c16;color:#fff;';
+
+        area.append(status, contato);
+        info.parentElement.appendChild(area);
+      }
+
+      const status = $('status-loja');
+      const contato = $('contato-loja');
+
+      if (lojaAberta) {
+        status.textContent = '● Aberto agora';
+        status.style.background = '#e5f4e9';
+        status.style.color = '#216b38';
+        contato.style.display = 'none';
+        contato.removeAttribute('href');
+      } else {
+        status.textContent = '● Fechada';
+        status.style.background = '#f8e8e3';
+        status.style.color = '#9f3c16';
+
+        const url = linkWhatsapp('Olá! Gostaria de saber quando a loja estará recebendo pedidos.');
+        if (url) {
+          contato.href = url;
+          contato.style.display = 'inline-flex';
+        } else {
+          contato.style.display = 'none';
+          contato.removeAttribute('href');
+        }
+      }
+    }
+
+    function atualizarEstadoFuncionamento() {
+      lojaAberta = verificarLojaAberta();
+      renderEstadoFuncionamento();
+      aplicarBloqueioVisualFuncionamento();
+
+      const secao = $('secao-carrinho');
+      if (secao) {
+        secao.classList.toggle('hidden', carrinho.length === 0 || !lojaAberta);
+      }
+    }
+
+    function iniciarMonitoramentoFuncionamento() {
+      if (monitoramentoFuncionamentoIniciado) return;
+      monitoramentoFuncionamentoIniciado = true;
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) atualizarEstadoFuncionamento();
+      });
+
+      window.setInterval(atualizarEstadoFuncionamento, 60000);
+    }
+
     function renderCabecalho(r) {
       $('rest-nome').innerText = r.nome;
       $('rest-ini').innerText = iniciais(r.nome);
@@ -505,7 +684,7 @@
     async function carregarRestaurante(slug) {
       const base = 'id, slug, nome, ativo';
       const camadas = [
-        base + ', logo_url, banner_url, cor_primaria, cor_secundaria, whatsapp, chave_pix, ordem_categorias, frete_por_distancia, raio_max_km',
+        base + ', logo_url, banner_url, cor_primaria, cor_secundaria, whatsapp, chave_pix, ordem_categorias, frete_por_distancia, raio_max_km, horarios',
         base + ', logo_url, banner_url, cor_primaria, cor_secundaria, whatsapp, chave_pix, ordem_categorias',
         base + ', logo_url, banner_url, cor_primaria, cor_secundaria, whatsapp',
         base + ', logo_url, banner_url, cor_primaria, cor_secundaria',
@@ -578,6 +757,8 @@
       document.title = 'Cardápio - ' + data.nome;
       aplicarTema(data);
       renderCabecalho(data);
+      atualizarEstadoFuncionamento();
+      iniciarMonitoramentoFuncionamento();
       ajustarManifest(data);
 
       restaurarDadosCliente();
@@ -760,6 +941,7 @@
         $('lista-produtos').addEventListener('click', (e) => {
       const d = e.target.closest('[data-dest]');
       if (!d) return;
+      if (!lojaAberta) return avisar('Estamos fechados no momento. Fale conosco pelo WhatsApp.');
       const p = produtos.find((x) => String(x.id) === String(d.dataset.dest));
       if (!p) return;
       if (typeof vtAbrir === 'function') vtAbrir(p); else adicionarCarrinho(p.id);
@@ -770,6 +952,7 @@
 
     // ---------- Carrinho ----------
     function adicionarCarrinho(id) {
+      if (!lojaAberta) return avisar('Estamos fechados no momento. Não estamos recebendo pedidos.');
       const produto = produtos.find((p) => String(p.id) === String(id));
       if (!produto) return;
       const existente = carrinho.find((i) => String(i.id) === String(id));
@@ -793,7 +976,7 @@
     }
 
     function renderCarrinho() {
-      $('secao-carrinho').classList.toggle('hidden', carrinho.length === 0);
+      $('secao-carrinho').classList.toggle('hidden', carrinho.length === 0 || !lojaAberta);
       $('lista-carrinho').innerHTML = carrinho.map((i) => {
         const p = produtos.find((x) => String(x.id) === String(i.id));
         const foto = p && urlImagemValida(p.imagem_url)
@@ -815,6 +998,7 @@
       }).join('');
       atualizarBadges();
       atualizarTotal();
+      aplicarBloqueioVisualFuncionamento();
     }
 
     function atualizarBadges() {
@@ -929,6 +1113,7 @@
     const PARTES_DO_PEDIDO = ['barra-busca', 'conteudo', 'barra-carrinho'];
     function alternarTelas(tela) {
       PARTES_DO_PEDIDO.forEach((id) => $(id).classList.toggle('hidden', tela !== 'pedido'));
+      aplicarBloqueioVisualFuncionamento();
       $('tela-sucesso').classList.toggle('hidden', tela !== 'sucesso');
       $('tela-estado').classList.toggle('hidden', tela !== 'estado');
       window.scrollTo({ top: 0 });
@@ -1562,6 +1747,12 @@ function restaurarTentativaPendente() {
     async function finalizarPedido() {
       if (enviando) return;
 
+      atualizarEstadoFuncionamento();
+      if (!lojaAberta) {
+        avisar('A loja está fechada neste momento. Seu pedido não pode ser enviado.');
+        return;
+      }
+
       if (
         modoEntrega === 'entrega' &&
         window.freteGps &&
@@ -1914,7 +2105,9 @@ function restaurarTentativaPendente() {
 
     $('lista-produtos').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-add]');
-      if (btn) adicionarCarrinho(btn.dataset.add);
+      if (!btn) return;
+      if (!lojaAberta) return avisar('Estamos fechados no momento. Fale conosco pelo WhatsApp.');
+      adicionarCarrinho(btn.dataset.add);
     });
 
     $('lista-carrinho').addEventListener('click', (e) => {
