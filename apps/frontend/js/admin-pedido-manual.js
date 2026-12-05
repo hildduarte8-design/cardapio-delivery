@@ -84,6 +84,25 @@ function totalItens() {
 
 // ---------- Montagem da tela (uma vez só) ----------
 
+function dataHoraLocalAtual() {
+  const agora = new Date();
+  const dois = (valor) => String(valor).padStart(2, '0');
+  return `${agora.getFullYear()}-${dois(agora.getMonth() + 1)}-${dois(agora.getDate())}T${dois(agora.getHours())}:${dois(agora.getMinutes())}`;
+}
+
+function atualizarAvisoRetroativo() {
+  const campo = $('npm-data-venda');
+  const avisoRetroativo = $('npm-aviso-retroativo');
+  if (!campo || !avisoRetroativo) return false;
+
+  const data = new Date(campo.value);
+  const valido = campo.value && !Number.isNaN(data.getTime());
+  const retroativo = valido && Date.now() - data.getTime() > 30 * 60 * 1000;
+
+  avisoRetroativo.classList.toggle('hidden', !retroativo);
+  return retroativo;
+}
+
 function montarTela() {
   if (montado) return;
 
@@ -104,6 +123,15 @@ function montarTela() {
             <button type="button" class="npm-seg-btn" data-tipo="entrega" aria-pressed="true">🛵 Entrega</button>
             <button type="button" class="npm-seg-btn" data-tipo="retirada" aria-pressed="false">🏪 Retirada no balcão</button>
           </div>
+        </section>
+
+        <section class="npm-secao" aria-labelledby="npm-t-data-venda">
+          <h3 id="npm-t-data-venda" class="npm-t">Quando aconteceu a venda?</h3>
+          <label class="npm-label" for="npm-data-venda">Data e horário</label>
+          <input id="npm-data-venda" class="input-padrao" type="datetime-local" />
+          <p id="npm-aviso-retroativo" class="npm-dica hidden" role="status">
+            Mais de 30 minutos atrás. Este lançamento ficará no histórico como registro retroativo, sem entrar na fila de preparo nem tocar o alerta de novo pedido.
+          </p>
         </section>
 
         <section class="npm-secao" aria-labelledby="npm-t-cliente">
@@ -315,6 +343,8 @@ function limparFormulario() {
   ].forEach((id) => { $(id).value = ''; });
 
   $('npm-bairro').value = '';
+  $('npm-data-venda').value = dataHoraLocalAtual();
+  atualizarAvisoRetroativo();
   $('npm-enviar').disabled = false;
   $('npm-enviar').innerText = 'Lançar pedido';
   mostrarErro('');
@@ -358,6 +388,15 @@ function fechar({ pedirConfirmacao = true } = {}) {
 function validar() {
   const nome = $('npm-nome').value.trim();
   const ehEntrega = form.tipo === 'entrega';
+  const dataVenda = new Date($('npm-data-venda').value);
+
+  if (!$('npm-data-venda').value || Number.isNaN(dataVenda.getTime())) {
+    return { erro: 'Informe uma data e horário válidos para a venda.', campo: 'npm-data-venda' };
+  }
+
+  if (dataVenda.getTime() > Date.now() + 60 * 1000) {
+    return { erro: 'A data da venda não pode estar no futuro.', campo: 'npm-data-venda' };
+  }
 
   if (nome.length < 2) return { erro: 'Informe o nome do cliente.', campo: 'npm-nome' };
 
@@ -402,6 +441,7 @@ function montarPayload(totais) {
 
   const payload = {
     restaurante_id: state.rest.id,
+    data_venda: new Date($('npm-data-venda').value).toISOString(),
     tipo_atendimento: form.tipo,
     cliente_nome: $('npm-nome').value.trim(),
     cliente_whatsapp: $('npm-whatsapp').value.replace(/\D/g, ''),
@@ -438,6 +478,13 @@ async function enviar() {
   if (!resultado.ok) {
     mostrarErro(resultado.erro);
     $(resultado.campo)?.focus();
+    return;
+  }
+
+  const retroativo = atualizarAvisoRetroativo();
+  if (retroativo && !confirm(
+    'Esta venda aconteceu há mais de 30 minutos. Ela será registrada apenas no histórico, sem entrar na fila de preparo nem gerar alerta. Deseja continuar?'
+  )) {
     return;
   }
 
@@ -587,6 +634,8 @@ function ligarEventos(tela) {
   });
 
   $('npm-bairro').addEventListener('change', renderResumo);
+  $('npm-data-venda').addEventListener('input', atualizarAvisoRetroativo);
+  $('npm-data-venda').addEventListener('change', atualizarAvisoRetroativo);
   $('npm-desconto').addEventListener('input', renderResumo);
 
   // Frete grátis: desconto igual à taxa. A taxa em si nunca é alterada.

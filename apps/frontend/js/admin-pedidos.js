@@ -134,7 +134,7 @@ function rotuloPagamento(pedido) {
 }
 
 function dataDoPedido(pedido) {
-  return pedido.created_at || pedido.criado_em || null;
+  return pedido.data_venda || pedido.created_at || pedido.criado_em || null;
 }
 
 function hora(valor) {
@@ -321,6 +321,7 @@ function clienteAvisouPagamento(pedido) {
 
 function pedidosQuePedemAtencao() {
   return (state.pedidos || []).filter((pedido) => {
+    if (pedido.registro_retroativo) return false;
     if (pedido.aceito_em) return false;
     if (!STATUS_ALERTA.includes(pedido.status)) return false;
     const criado = new Date(dataDoPedido(pedido) || 0).getTime();
@@ -469,20 +470,32 @@ export async function carregarPedidos() {
   // Ativos: de qualquer data (nunca somem). Encerrados: so do dia escolhido.
   const { inicio, fim } = limitesDoDia(state.diaEncerrados);
   const baseConsulta = () => sb.from('pedidos').select('*').eq('restaurante_id', state.rest.id);
-  const [resAtivos, resEncerrados] = await Promise.all([
+  const [resAtivos, resEncerrados, resRetroativos] = await Promise.all([
     baseConsulta()
+      .eq('registro_retroativo', false)
       .not('status', 'in', `(${ENCERRADOS.join(',')})`)
       .order('created_at', { ascending: false })
       .limit(300),
     baseConsulta()
       .in('status', ENCERRADOS)
+      .eq('registro_retroativo', false)
       .gte('created_at', inicio)
       .lt('created_at', fim)
       .order('created_at', { ascending: false })
+      .limit(500),
+    baseConsulta()
+      .eq('registro_retroativo', true)
+      .gte('data_venda', inicio)
+      .lt('data_venda', fim)
+      .order('data_venda', { ascending: false })
       .limit(500)
   ]);
-  const error = resAtivos.error || resEncerrados.error;
-  const data = [...(resAtivos.data || []), ...(resEncerrados.data || [])];
+  const error = resAtivos.error || resEncerrados.error || resRetroativos.error;
+  const data = [
+    ...(resAtivos.data || []),
+    ...(resEncerrados.data || []),
+    ...(resRetroativos.data || [])
+  ];
 
   if (error) {
     tratarErro(error, 'Erro ao carregar pedidos.');
@@ -495,7 +508,7 @@ export async function carregarPedidos() {
 
   if (
     state.idsVistos &&
-    lista.some((pedido) => !state.idsVistos.has(String(pedido.id)))
+    lista.some((pedido) => !pedido.registro_retroativo && !state.idsVistos.has(String(pedido.id)))
   ) {
     beep();
     aviso('🔔 Novo pedido recebido!');
@@ -596,14 +609,14 @@ export function renderPedidos(forcar = true) {
   // Preserva a rolagem da tela durante atualizações automáticas
   const scrollAtual = window.scrollY;
 
-  const ativos = state.pedidos.filter((p) => !ENCERRADOS.includes(p.status));
-  const encerrados = state.pedidos.filter((p) => ENCERRADOS.includes(p.status));
+  const ativos = state.pedidos.filter((p) => !p.registro_retroativo && !ENCERRADOS.includes(p.status));
+  const encerrados = state.pedidos.filter((p) => p.registro_retroativo || ENCERRADOS.includes(p.status));
   atualizarBarraDia(encerrados);
 
   // Faturamento bruto dos pedidos entregues no dia selecionado
   const barraFaturamento = $('resumo-faturamento-dia');
   if (barraFaturamento) {
-    const entreguesDia = encerrados.filter((p) => p.status === 'entregue');
+    const entreguesDia = encerrados.filter((p) => p.status === 'entregue' || p.registro_retroativo);
     const totalDia = entreguesDia.reduce(
       (soma, p) => soma + (Number(p.total) || 0),
       0
@@ -615,7 +628,7 @@ export function renderPedidos(forcar = true) {
         <strong class="resumo-valor">${brl.format(totalDia)}</strong>
       </div>
       <span class="resumo-quantidade">
-        ${entreguesDia.length} pedido${entreguesDia.length === 1 ? '' : 's'} entregue${entreguesDia.length === 1 ? '' : 's'}
+        ${entreguesDia.length} venda${entreguesDia.length === 1 ? '' : 's'} registrada${entreguesDia.length === 1 ? '' : 's'}
       </span>
     `;
   }
@@ -1104,7 +1117,7 @@ function imprimirComanda(pedido) {
       </head>
       <body>
         <h1>${esc(state.rest.nome)}</h1>
-        <div>Pedido #${esc(codigo(pedido))} · ${esc(hora(dataDoPedido(pedido)))}${ehManual(pedido) ? ' · Manual' : ''}</div>
+        <div>Pedido #${esc(codigo(pedido))} · ${esc(hora(dataDoPedido(pedido)))}${ehManual(pedido) ? ' · Manual' : ''}${pedido.registro_retroativo ? ' · Registro retroativo' : ''}</div>
         <hr>
         <div><b>Cliente:</b> ${esc(pedido.cliente_nome)}</div>
         <div><b>WhatsApp:</b> ${esc(telefoneDoPedido(pedido) || 'Não informado')}</div>

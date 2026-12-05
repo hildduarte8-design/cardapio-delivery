@@ -82,6 +82,7 @@ export function criarControladorPedidoManual({
 
       const {
         restaurante_id,
+        data_venda,
         tipo_atendimento,
         cliente_nome,
         cliente_whatsapp,
@@ -101,6 +102,19 @@ export function criarControladorPedidoManual({
         return respostaErro(res, 400, 'ID do restaurante é obrigatório.', 'RESTAURANTE_INVALIDO');
       }
 
+      // O servidor define a classificação. Nunca confiar em flag enviada pelo navegador.
+      const dataVenda = data_venda ? new Date(data_venda) : new Date();
+      const agoraRegistro = new Date();
+
+      if (Number.isNaN(dataVenda.getTime())) {
+        return respostaErro(res, 400, 'Data e horário da venda inválidos.', 'DATA_VENDA_INVALIDA');
+      }
+
+      if (dataVenda.getTime() > agoraRegistro.getTime() + 60 * 1000) {
+        return respostaErro(res, 400, 'A data da venda não pode estar no futuro.', 'DATA_VENDA_FUTURA');
+      }
+
+      const registroRetroativo = agoraRegistro.getTime() - dataVenda.getTime() > 30 * 60 * 1000;
       const tempoInicio = Date.now();
 
       // Consultas independentes saem TODAS juntas (antes eram uma esperando a outra).
@@ -453,6 +467,8 @@ export function criarControladorPedidoManual({
 
       const novoPedidoPayload = {
         restaurante_id: restaurante.id,
+        data_venda: dataVenda.toISOString(),
+        registro_retroativo: registroRetroativo,
         cliente_nome: nome,
         cliente_whatsapp: telefone,
         endereco_completo: endereco,
@@ -479,7 +495,7 @@ export function criarControladorPedidoManual({
       const { data: pedidoCriado, error: insertErro } = await db
         .from('pedidos')
         .insert([novoPedidoPayload])
-        .select('id, total, status, created_at')
+        .select('id, total, status, created_at, data_venda, registro_retroativo')
         .single();
 
       if (insertErro || !pedidoCriado) {
@@ -516,6 +532,8 @@ export function criarControladorPedidoManual({
           total: pedidoCriado.total,
           status: pedidoCriado.status,
           created_at: pedidoCriado.created_at,
+          data_venda: pedidoCriado.data_venda,
+          registro_retroativo: pedidoCriado.registro_retroativo,
           tipo_atendimento: tipo
         }
       });
