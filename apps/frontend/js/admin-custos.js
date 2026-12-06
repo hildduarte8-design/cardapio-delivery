@@ -374,11 +374,11 @@ async function buscarPedidosDoMes(inicio, fim) {
 
     const { data, error } = await sb
       .from('pedidos')
-      .select('id,status,forma_pagamento,subtotal,taxa_entrega,desconto,total,created_at')
+      .select('id,status,forma_pagamento,subtotal,taxa_entrega,desconto,total,data_venda')
       .eq('restaurante_id', state.rest.id)
-      .gte('created_at', inicio.toISOString())
-      .lt('created_at', fim.toISOString())
-      .order('created_at', { ascending: false })
+      .gte('data_venda', inicio.toISOString())
+      .lt('data_venda', fim.toISOString())
+      .order('data_venda', { ascending: false })
       .order('id', { ascending: false })
       .range(de, de + TAMANHO_PAGINA - 1);
 

@@ -11,6 +11,7 @@ const INTERVALO_ATUALIZACAO_MS = 60000;
 let periodo = 1; // 1 | 7 | 30 | 'mes'
 let mesEscolhido = { ano: new Date().getFullYear(), mes: new Date().getMonth() + 1 };
 let pedidos = [];
+let pedidosOperacionais = [];
 let carregando = false;
 let recarregar = false;
 let timer = null;
@@ -97,15 +98,30 @@ export async function carregarPainel() {
   try {
     const { inicio, fim } = intervalo();
     const desde = periodo === 'mes' ? inicio : inicioDoDia(new Date(), Math.max(periodo, 7) - 1);
-    let consulta = sb
+    let consultaVendas = sb
       .from('pedidos')
-      .select('id, status, total, created_at, forma_pagamento, bairro_id, itens')
+      .select('id, status, total, data_venda, forma_pagamento, bairro_id, itens')
       .eq('restaurante_id', state.rest.id)
+      .gte('data_venda', desde.toISOString());
+
+    let consultaOperacional = sb
+      .from('pedidos')
+      .select('id, status, total, created_at, forma_pagamento')
+      .eq('restaurante_id', state.rest.id)
+      .eq('registro_retroativo', false)
       .gte('created_at', desde.toISOString());
-    if (fim) consulta = consulta.lt('created_at', fim.toISOString());
-    const { data, error } = await consulta
-      .order('created_at', { ascending: false })
-      .limit(LIMITE_PEDIDOS);
+
+    if (fim) {
+      consultaVendas = consultaVendas.lt('data_venda', fim.toISOString());
+      consultaOperacional = consultaOperacional.lt('created_at', fim.toISOString());
+    }
+
+    const [resultadoVendas, resultadoOperacional] = await Promise.all([
+      consultaVendas.order('data_venda', { ascending: false }).limit(LIMITE_PEDIDOS),
+      consultaOperacional.order('created_at', { ascending: false }).limit(LIMITE_PEDIDOS)
+    ]);
+
+    const error = resultadoVendas.error || resultadoOperacional.error;
 
     if (error) {
       tratarErro(error, 'Não foi possível carregar o painel.');
@@ -113,7 +129,8 @@ export async function carregarPainel() {
         '<p style="margin-top:12px"><button type="button" class="dash-btn" data-atualizar>Atualizar</button></p>';
       return;
     }
-    pedidos = data || [];
+    pedidos = resultadoVendas.data || [];
+    pedidosOperacionais = resultadoOperacional.data || [];
     renderPainel();
   } finally {
     carregando = false;
@@ -124,15 +141,20 @@ export async function carregarPainel() {
 // ---------- Cálculo ----------
 function calcular() {
   const { inicio, fim } = intervalo();
-  const noPeriodo = pedidos.filter((p) => {
+  const vendasNoPeriodo = pedidos.filter((p) => {
+    const d = new Date(p.data_venda || p.created_at);
+    return d >= inicio && (!fim || d < fim);
+  });
+  const operacionaisNoPeriodo = pedidosOperacionais.filter((p) => {
     const d = new Date(p.created_at);
     return d >= inicio && (!fim || d < fim);
   });
-  const vendas = noPeriodo.filter(ehVenda);
+
+  const vendas = vendasNoPeriodo.filter(ehVenda);
   const faturamento = vendas.reduce((s, p) => s + valor(p), 0);
 
-  const aPix = noPeriodo.filter(aguardandoPix);
-  const andamento = noPeriodo.filter((p) => !['entregue', 'cancelado'].includes(p.status));
+  const aPix = operacionaisNoPeriodo.filter(aguardandoPix);
+  const andamento = operacionaisNoPeriodo.filter((p) => !['entregue', 'cancelado'].includes(p.status));
 
   const agrupar = (lista, chave) => {
     const mapa = new Map();
@@ -158,7 +180,7 @@ function calcular() {
 
   return {
     vendas, faturamento, aPix, andamento, bairros, pagamentos, produtos,
-    cancelados: noPeriodo.filter((p) => p.status === 'cancelado').length,
+    cancelados: operacionaisNoPeriodo.filter((p) => p.status === 'cancelado').length,
     ticket: vendas.length ? faturamento / vendas.length : 0
   };
 }
@@ -188,7 +210,7 @@ function graficoPorDia() {
   const passo = dias.length > 14 ? 5 : 1;
   const colunas = dias.map((dia, pos) => {
     const total = pedidos
-      .filter((p) => ehVenda(p) && chaveDia(new Date(p.created_at)) === chaveDia(dia))
+      .filter((p) => ehVenda(p) && chaveDia(new Date(p.data_venda || p.created_at)) === chaveDia(dia))
       .reduce((soma, p) => soma + valor(p), 0);
     return {
       v: total,
@@ -202,7 +224,7 @@ function graficoPorDia() {
 function graficoPorHora(vendas) {
   if (!vendas.length) return '<p class="dash-vazio">Ainda não há vendas hoje.</p>';
   const porHora = new Array(24).fill(0);
-  vendas.forEach((p) => { porHora[new Date(p.created_at).getHours()] += valor(p); });
+  vendas.forEach((p) => { porHora[new Date(p.data_venda || p.created_at).getHours()] += valor(p); });
   const horas = porHora.map((v, h) => (v > 0 ? h : -1)).filter((h) => h >= 0);
   const de = Math.min(...horas), ate = Math.max(...horas);
   const colunas = [];
@@ -240,7 +262,7 @@ function renderPainel() {
       </label>
       <button type="button" class="dash-btn" data-mes-delta="1" aria-label="Próximo mês" ${ehMesAtual() ? 'disabled' : ''}>►</button>
     </div>` : ''}
-    ${pedidos.length >= LIMITE_PEDIDOS ? '<p class="dash-aviso dash-atencao">Há muitos pedidos no período: o painel considera só os 1.000 mais recentes, então os números podem estar incompletos.</p>' : ''}
+    ${(pedidos.length >= LIMITE_PEDIDOS || pedidosOperacionais.length >= LIMITE_PEDIDOS) ? '<p class="dash-aviso dash-atencao">Há muitos pedidos no período: o painel considera só os 1.000 mais recentes, então os números podem estar incompletos.</p>' : ''}
 
     <div class="dash-grade">
       <div class="dash-k"><span class="dash-l">Faturamento</span><span class="dash-n">${brl.format(r.faturamento)}</span></div>
