@@ -221,9 +221,27 @@ export function criarControladorPedidos({
           );
         }
 
+        let adicionaisIds = [];
+        if (item.adicionais !== undefined && item.adicionais !== null) {
+          if (
+            !Array.isArray(item.adicionais) ||
+            item.adicionais.length > 20 ||
+            item.adicionais.some(a => typeof a !== 'string' || !a.trim())
+          ) {
+            return respostaErro(
+              res,
+              400,
+              'Adicionais inválidos.',
+              'ADICIONAIS_INVALIDOS'
+            );
+          }
+          adicionaisIds = [...new Set(item.adicionais.map(a => a.trim()))];
+        }
+
         itensNormalizados.push({
           produto_id: produtoId.trim(),
           quantidade,
+          adicionais: adicionaisIds,
           observacao: sanitizarTexto(item.observacao || '', 0, 100)
         });
       }
@@ -432,6 +450,48 @@ export function criarControladorPedidos({
         );
       }
 
+      // 7.1 Adicionais: ativos, do restaurante e vinculados ao produto
+      const idsAdicionais = [
+        ...new Set(itensNormalizados.flatMap(item => item.adicionais))
+      ];
+      const mapaAdicionais = new Map();
+      const vinculosAdicionais = new Set();
+
+      if (idsAdicionais.length > 0) {
+        const [adicRes, vincRes] = await Promise.all([
+          db
+            .from('adicionais')
+            .select('id, nome, preco, ativo')
+            .in('id', idsAdicionais)
+            .eq('restaurante_id', restaurante.id),
+          db
+            .from('produto_adicionais')
+            .select('produto_id, adicional_id')
+            .in('adicional_id', idsAdicionais)
+            .in('produto_id', idsProdutos)
+            .eq('restaurante_id', restaurante.id)
+        ]);
+
+        if (adicRes.error || vincRes.error) {
+          console.error(
+            '[PEDIDO] Erro ao consultar adicionais:',
+            (adicRes.error || vincRes.error).code || 'ERRO_CONSULTA'
+          );
+
+          return respostaErro(
+            res,
+            500,
+            'Não foi possível validar os adicionais.',
+            'ERRO_CONSULTA_ADICIONAIS'
+          );
+        }
+
+        for (const a of adicRes.data || []) mapaAdicionais.set(a.id, a);
+        for (const v of vincRes.data || []) {
+          vinculosAdicionais.add(`${v.produto_id}:${v.adicional_id}`);
+        }
+      }
+
       // 8. Validação de disponibilidade e cálculo do subtotal
       let subtotalCentavos = 0;
       const itensValidados = [];
@@ -470,15 +530,58 @@ export function criarControladorPedidos({
           );
         }
 
-        const subtotalItemCentavos = precoCentavos * item.quantidade;
+        const adicionaisValidados = [];
+        let adicionaisCentavos = 0;
+
+        for (const adicionalId of item.adicionais) {
+          const adicional = mapaAdicionais.get(adicionalId);
+
+          if (
+            !adicional ||
+            !adicional.ativo ||
+            !vinculosAdicionais.has(`${produto.id}:${adicionalId}`)
+          ) {
+            return respostaErro(
+              res,
+              422,
+              `Adicional inválido ou indisponível para "${produto.nome}".`,
+              'ADICIONAL_INVALIDO'
+            );
+          }
+
+          const adicionalCentavos = paraCentavos(adicional.preco);
+
+          if (adicionalCentavos === null || adicionalCentavos < 0) {
+            console.error('[PEDIDO] Adicional com preço inválido:', adicional.id);
+
+            return respostaErro(
+              res,
+              500,
+              'Um adicional possui preço inválido no cadastro.',
+              'PRECO_ADICIONAL_INVALIDO'
+            );
+          }
+
+          adicionaisCentavos += adicionalCentavos;
+          adicionaisValidados.push({
+            id: adicional.id,
+            nome: adicional.nome,
+            preco: deCentavos(adicionalCentavos)
+          });
+        }
+
+        const unitarioCentavos = precoCentavos + adicionaisCentavos;
+        const subtotalItemCentavos = unitarioCentavos * item.quantidade;
         subtotalCentavos += subtotalItemCentavos;
 
         itensValidados.push({
           id: produto.id,
           produto_id: produto.id,
           nome: produto.nome,
-          preco: deCentavos(precoCentavos),
-          preco_unitario: deCentavos(precoCentavos),
+          preco: deCentavos(unitarioCentavos),
+          preco_unitario: deCentavos(unitarioCentavos),
+          preco_base: deCentavos(precoCentavos),
+          adicionais: adicionaisValidados,
           qtd: item.quantidade,
           quantidade: item.quantidade,
           subtotal: deCentavos(subtotalItemCentavos),
