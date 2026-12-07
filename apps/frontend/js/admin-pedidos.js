@@ -767,6 +767,7 @@ export function renderPedidos(forcar = true) {
           <span class="item-qtd">${quantidadeDoItem(item)}x</span>
           <span class="item-nome">${esc(item.nome)}</span>
           ${valorDoItem(item)}
+          ${adicionaisDoItem(item).length ? `<div class="item-obs">+ ${adicionaisDoItem(item).map((n) => esc(n)).join(', ')}</div>` : ''}
           ${obs}
         </li>
       `;
@@ -1085,6 +1086,13 @@ function textoZap(pedido) {
   return `Olá ${nome}! ${state.rest.nome}: ${mensagens[pedido.status] || 'Sobre o seu pedido:'}${sufixo}`;
 }
 
+// Nomes dos adicionais gravados no item (pedidos antigos ou sem adicional devolvem lista vazia)
+function adicionaisDoItem(item) {
+  return Array.isArray(item?.adicionais)
+    ? item.adicionais.map((a) => String(a?.nome || '').trim()).filter(Boolean)
+    : [];
+}
+
 // Impressão da comanda 58mm idêntica à versão validada
 function imprimirComanda(pedido) {
   const linhas = itensDe(pedido).map((item) => {
@@ -1097,6 +1105,7 @@ function imprimirComanda(pedido) {
         <span>${quantidade}x ${esc(item.nome)}</span>
         <span>${brl.format(subtotalItem)}</span>
       </div>
+      ${adicionaisDoItem(item).length ? `<div class="obs">+ ${adicionaisDoItem(item).map((n) => esc(n)).join(', ')}</div>` : ''}
       ${item.observacao ? `<div class="obs">Obs.: ${esc(item.observacao)}</div>` : ''}
     `;
   }).join('');
