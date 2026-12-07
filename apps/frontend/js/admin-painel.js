@@ -299,7 +299,183 @@ function renderPainel() {
       ${lista(r.bairros.map(([nome, d]) => `<li><span>${esc(nome)}</span><strong>${d.q} ${d.q === 1 ? 'pedido' : 'pedidos'}</strong></li>`), 'Sem vendas no período.')}</div>
     <div class="dash-bloco"><h3>Últimas vendas ${rotuloPeriodo}</h3>
       ${lista(r.recentes.map((v) => `<li><span>${esc(v.quando)} · ${esc(v.forma)}${v.retro ? ' · retroativo' : ''}</span><strong>${brl.format(v.valor)}</strong></li>`), 'Sem vendas no período.')}</div>
+    <div id="painel-fechamento"></div>
     <p class="dash-vazio" style="margin-top:6px">Faturamento e pedidos não incluem cancelados nem pedidos aguardando Pix.</p>`;
+  pintarFechamento();
+}
+
+// ---------- Fechamento do dia (por data da venda) ----------
+let fechamentoDia = null;
+let fechamentoResumo = null;
+let fechamentoEm = 0;
+let fechamentoCarregando = false;
+let fechamentoErro = false;
+
+const chaveData = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const dataBR = (chave) => chave.split('-').reverse().join('/');
+
+function resumirFechamento(dia, lista) {
+  const vendas = lista.filter(ehVenda);
+  const soma = (arr, f) => arr.reduce((s, p) => s + f(p), 0);
+  const faturamento = soma(vendas, valor);
+  const rotulo = (p) => ({ pix: 'Pix', dinheiro: 'Dinheiro', cartao: 'Cartão', 'cartão': 'Cartão' }[forma(p)] || 'Outros');
+  const mapa = new Map();
+  vendas.forEach((p) => {
+    const k = rotulo(p);
+    const a = mapa.get(k) || { q: 0, v: 0 };
+    a.q += 1;
+    a.v += valor(p);
+    mapa.set(k, a);
+  });
+  const retro = vendas.filter((p) => p.registro_retroativo === true);
+  return {
+    dia,
+    qtd: vendas.length,
+    faturamento,
+    ticket: vendas.length ? faturamento / vendas.length : 0,
+    pagamentos: [...mapa.entries()].sort((a, b) => b[1].v - a[1].v),
+    entregas: vendas.filter((p) => p.tipo_atendimento === 'entrega').length,
+    retiradas: vendas.filter((p) => p.tipo_atendimento === 'retirada').length,
+    frete: soma(vendas, (p) => Number(p.taxa_entrega) || 0),
+    descontos: soma(vendas, (p) => Number(p.desconto) || 0),
+    cancelados: lista.filter((p) => p.status === 'cancelado').length,
+    aPix: lista.filter(aguardandoPix).length,
+    retroQtd: retro.length,
+    retroValor: soma(retro, valor),
+    cheio: lista.length >= LIMITE_PEDIDOS
+  };
+}
+
+async function carregarFechamento(dia) {
+  if (!sb || !state.rest) return;
+  fechamentoDia = dia;
+  fechamentoCarregando = true;
+  fechamentoErro = false;
+  pintarFechamento();
+  const [a, m, d] = dia.split('-').map(Number);
+  const ini = new Date(a, m - 1, d);
+  const fim = new Date(a, m - 1, d + 1);
+  try {
+    const { data, error } = await sb
+      .from('pedidos')
+      .select('id, status, total, data_venda, forma_pagamento, tipo_atendimento, taxa_entrega, desconto, registro_retroativo')
+      .eq('restaurante_id', state.rest.id)
+      .gte('data_venda', ini.toISOString())
+      .lt('data_venda', fim.toISOString())
+      .limit(LIMITE_PEDIDOS);
+    if (dia !== fechamentoDia) return;
+    if (error) {
+      tratarErro(error, 'Não foi possível carregar o fechamento.');
+      fechamentoErro = true;
+      fechamentoResumo = null;
+    } else {
+      fechamentoResumo = resumirFechamento(dia, data || []);
+      fechamentoEm = Date.now();
+    }
+  } catch (e) {
+    if (dia !== fechamentoDia) return;
+    tratarErro(e, 'Não foi possível carregar o fechamento.');
+    fechamentoErro = true;
+    fechamentoResumo = null;
+  } finally {
+    if (dia === fechamentoDia) {
+      fechamentoCarregando = false;
+      pintarFechamento();
+    }
+  }
+}
+
+function textoFechamento(r) {
+  const linhas = [
+    `*Fechamento ${dataBR(r.dia)}*`,
+    `Vendas: ${brl.format(r.faturamento)} (${r.qtd} ${r.qtd === 1 ? 'pedido' : 'pedidos'})`,
+    `Ticket médio: ${brl.format(r.ticket)}`,
+    ...r.pagamentos.map(([nome, d]) => `${nome}: ${brl.format(d.v)} (${d.q})`),
+    `Entregas: ${r.entregas} · Retiradas: ${r.retiradas}`,
+    `Frete cobrado: ${brl.format(r.frete)}`,
+    `Descontos: ${brl.format(r.descontos)}`,
+    `Cancelados: ${r.cancelados}`
+  ];
+  if (r.retroQtd) linhas.push(`Retroativos incluídos: ${r.retroQtd} (${brl.format(r.retroValor)})`);
+  return linhas.join('\n');
+}
+
+function pintarFechamento() {
+  const el = $('painel-fechamento');
+  if (!el) return;
+  const hoje = chaveData(new Date());
+  if (!fechamentoDia) fechamentoDia = hoje;
+
+  const desatualizado = fechamentoDia === hoje && Date.now() - fechamentoEm > 55000;
+  if (!fechamentoCarregando && !fechamentoErro && (!fechamentoResumo || desatualizado)) {
+    carregarFechamento(fechamentoDia);
+    return;
+  }
+
+  const r = fechamentoResumo;
+  let corpo;
+  if (fechamentoCarregando) {
+    corpo = '<p class="dash-vazio">Carregando…</p>';
+  } else if (fechamentoErro || !r) {
+    corpo = '<p class="dash-vazio">Não foi possível carregar o fechamento.</p>' +
+      '<p style="margin-top:8px"><button type="button" class="dash-btn" data-fech-atualizar>Tentar de novo</button></p>';
+  } else {
+    corpo = `
+      <div class="dash-grade">
+        <div class="dash-k"><span class="dash-l">Total vendido</span><span class="dash-n">${brl.format(r.faturamento)}</span></div>
+        <div class="dash-k"><span class="dash-l">Pedidos</span><span class="dash-n">${r.qtd}</span></div>
+        <div class="dash-k"><span class="dash-l">Ticket médio</span><span class="dash-n">${brl.format(r.ticket)}</span></div>
+        <div class="dash-k"><span class="dash-l">Entregas · Retiradas</span><span class="dash-n">${r.entregas} · ${r.retiradas}</span></div>
+        <div class="dash-k"><span class="dash-l">Cancelados</span><span class="dash-n">${r.cancelados}</span></div>
+      </div>
+      ${lista(r.pagamentos.map(([nome, d]) => `<li><span>${esc(nome)} · ${d.q} ${d.q === 1 ? 'pedido' : 'pedidos'}</span><strong>${brl.format(d.v)}</strong></li>`), 'Sem vendas neste dia.')}
+      <p class="dash-vazio" style="margin-top:6px">Frete cobrado: ${brl.format(r.frete)} · Descontos concedidos: ${brl.format(r.descontos)}</p>
+      ${r.retroQtd ? `<p class="dash-vazio">Inclui ${r.retroQtd} ${r.retroQtd === 1 ? 'lançamento retroativo' : 'lançamentos retroativos'} (${brl.format(r.retroValor)}) com data de venda neste dia.</p>` : ''}
+      ${r.aPix ? `<p class="dash-vazio">${r.aPix} ${r.aPix === 1 ? 'pedido aguardando Pix não entra' : 'pedidos aguardando Pix não entram'} no total.</p>` : ''}
+      ${r.cheio ? '<p class="dash-aviso dash-atencao">Há muitos pedidos neste dia: só os 1.000 mais recentes foram considerados.</p>' : ''}
+      <p style="margin-top:8px"><button type="button" class="dash-btn" data-fech-copiar>Copiar resumo</button></p>`;
+  }
+
+  el.innerHTML = `
+    <div class="dash-bloco">
+      <h3>Fechamento do dia</h3>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+        <input type="date" value="${esc(fechamentoDia)}" max="${hoje}" data-fech-data aria-label="Data do fechamento" style="padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;font:inherit">
+        <button type="button" class="dash-btn" data-fech-atualizar>Atualizar</button>
+      </div>
+      ${corpo}
+    </div>`;
+}
+
+function inicializarFechamento() {
+  const caixa = $('painel-conteudo');
+
+  caixa.addEventListener('change', (e) => {
+    const campo = e.target.closest('[data-fech-data]');
+    if (!campo) return;
+    const v = campo.value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v > chaveData(new Date())) return;
+    fechamentoResumo = null;
+    carregarFechamento(v);
+  });
+
+  caixa.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-fech-atualizar]')) {
+      carregarFechamento(fechamentoDia || chaveData(new Date()));
+      return;
+    }
+    const botao = e.target.closest('[data-fech-copiar]');
+    if (botao && fechamentoResumo) {
+      const original = botao.textContent;
+      try {
+        await navigator.clipboard.writeText(textoFechamento(fechamentoResumo));
+        botao.textContent = 'Copiado!';
+      } catch (erro) {
+        botao.textContent = 'Não foi possível copiar';
+      }
+      setTimeout(() => { botao.textContent = original; }, 1800);
+    }
+  });
 }
 
 // ---------- Abrir / fechar a aba ----------
@@ -315,6 +491,7 @@ export function fecharAbaPainel() {
 }
 
 export function inicializarAbaPainel() {
+  inicializarFechamento();
   $('painel-conteudo').addEventListener('click', (e) => {
     const botaoPeriodo = e.target.closest('[data-periodo]');
     if (botaoPeriodo) {
