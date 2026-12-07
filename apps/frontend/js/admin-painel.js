@@ -100,7 +100,7 @@ export async function carregarPainel() {
     const desde = periodo === 'mes' ? inicio : inicioDoDia(new Date(), Math.max(periodo, 7) - 1);
     let consultaVendas = sb
       .from('pedidos')
-      .select('id, status, total, data_venda, forma_pagamento, bairro_id, itens')
+      .select('id, status, total, data_venda, forma_pagamento, bairro_id, itens, registro_retroativo')
       .eq('restaurante_id', state.rest.id)
       .gte('data_venda', desde.toISOString());
 
@@ -178,8 +178,20 @@ function calcular() {
   const nomeBairro = (id) => (state.bairros.find((b) => String(b.id) === String(id)) || {}).nome || 'Outros';
   const bairros = agrupar(vendas, (p) => [nomeBairro(p.bairro_id), 1, valor(p)]).slice(0, 5);
 
+  const recentes = [...vendas]
+    .sort((a, b) => new Date(b.data_venda || b.created_at) - new Date(a.data_venda || a.created_at))
+    .slice(0, 5)
+    .map((p) => ({
+      quando: new Date(p.data_venda || p.created_at).toLocaleString('pt-BR', {
+        day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
+      }),
+      forma: rotuloForma(p),
+      valor: valor(p),
+      retro: p.registro_retroativo === true
+    }));
+
   return {
-    vendas, faturamento, aPix, andamento, bairros, pagamentos, produtos,
+    vendas, faturamento, aPix, andamento, bairros, pagamentos, produtos, recentes,
     cancelados: operacionaisNoPeriodo.filter((p) => p.status === 'cancelado').length,
     ticket: vendas.length ? faturamento / vendas.length : 0
   };
@@ -285,6 +297,8 @@ function renderPainel() {
       ${lista(r.pagamentos.map(([nome, d]) => `<li><span>${esc(nome)} · ${d.q} ${d.q === 1 ? 'pedido' : 'pedidos'}</span><strong>${brl.format(d.v)}</strong></li>`), 'Sem vendas no período.')}</div>
     <div class="dash-bloco"><h3>Bairros que mais pedem ${rotuloPeriodo}</h3>
       ${lista(r.bairros.map(([nome, d]) => `<li><span>${esc(nome)}</span><strong>${d.q} ${d.q === 1 ? 'pedido' : 'pedidos'}</strong></li>`), 'Sem vendas no período.')}</div>
+    <div class="dash-bloco"><h3>Últimas vendas ${rotuloPeriodo}</h3>
+      ${lista(r.recentes.map((v) => `<li><span>${esc(v.quando)} · ${esc(v.forma)}${v.retro ? ' · retroativo' : ''}</span><strong>${brl.format(v.valor)}</strong></li>`), 'Sem vendas no período.')}</div>
     <p class="dash-vazio" style="margin-top:6px">Faturamento e pedidos não incluem cancelados nem pedidos aguardando Pix.</p>`;
 }
 
