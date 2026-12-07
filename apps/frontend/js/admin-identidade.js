@@ -320,6 +320,7 @@ export function preencherIdentidade() {
   if (!state.rest) return;
   preencherChavePix();
   preencherWhatsapp();
+  preencherHorarios();
   atualizarAvisos();
 
   const pri = normalizarHex(state.rest.cor_primaria) || COR_PRINCIPAL_PADRAO;
