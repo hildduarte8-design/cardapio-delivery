@@ -16,6 +16,100 @@ const MAX_QTD_POR_ITEM = 50;
 const MAX_OBSERVACAO = 250;
 const MAX_MOTIVO_DESCONTO = 60;
 
+// Adicionais no pedido manual (valem para todas as unidades do produto no pedido)
+const catalogoAdic = { carregado: false, carregando: false, itens: new Map(), vinculos: new Map() };
+const adicionaisSel = new Map(); // produto_id -> Set de adicional_id
+
+async function carregarCatalogoAdicionais() {
+  if (catalogoAdic.carregado || catalogoAdic.carregando || !state.rest || !sb) return;
+  catalogoAdic.carregando = true;
+
+  try {
+    const [adic, vinc] = await Promise.all([
+      sb.from('adicionais').select('id, nome, preco, ativo').eq('restaurante_id', state.rest.id),
+      sb.from('produto_adicionais').select('produto_id, adicional_id').eq('restaurante_id', state.rest.id)
+    ]);
+
+    if (adic.error || vinc.error) throw (adic.error || vinc.error);
+
+    catalogoAdic.itens = new Map(
+      (adic.data || []).filter((a) => a.ativo).map((a) => [String(a.id), a])
+    );
+    catalogoAdic.vinculos = new Map();
+
+    for (const v of vinc.data || []) {
+      const chave = String(v.produto_id);
+      if (!catalogoAdic.vinculos.has(chave)) catalogoAdic.vinculos.set(chave, new Set());
+      catalogoAdic.vinculos.get(chave).add(String(v.adicional_id));
+    }
+  } catch (erro) {
+    console.warn('[PEDIDO MANUAL] Erro ao carregar adicionais:', erro?.message || erro);
+  } finally {
+    catalogoAdic.carregado = true;
+    catalogoAdic.carregando = false;
+  }
+
+  renderProdutos();
+}
+
+function sincronizarAdicionais() {
+  for (const id of [...adicionaisSel.keys()]) {
+    if (!form.itens.has(id)) adicionaisSel.delete(id);
+  }
+}
+
+function adicionaisDoProduto(produtoId) {
+  const ids = catalogoAdic.vinculos.get(String(produtoId));
+  if (!ids) return [];
+  return [...ids].map((id) => catalogoAdic.itens.get(id)).filter(Boolean);
+}
+
+function centavosAdicionais(produtoId) {
+  const sel = adicionaisSel.get(String(produtoId));
+  if (!sel) return 0;
+
+  let total = 0;
+  sel.forEach((id) => {
+    const a = catalogoAdic.itens.get(id);
+    if (a) total += Math.round(Number(a.preco) * 100) || 0;
+  });
+  return total;
+}
+
+function blocoAdicionais(produto, qtd) {
+  if (!qtd) return '';
+
+  const lista = adicionaisDoProduto(produto.id);
+  if (!lista.length) return '';
+
+  const sel = adicionaisSel.get(String(produto.id)) || new Set();
+
+  return `<div class="npm-adicionais" style="display:flex;flex-wrap:wrap;gap:8px 14px;padding:6px 12px 10px;font-size:.9em">${
+    lista.map((a) => `
+      <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+        <input type="checkbox" data-adic-prod="${esc(produto.id)}" data-adic-id="${esc(a.id)}" ${sel.has(String(a.id)) ? 'checked' : ''}>
+        ${esc(a.nome)} (+${esc(brl.format(Number(a.preco) || 0))})
+      </label>`).join('')
+  }</div>`;
+}
+
+document.addEventListener('change', (evento) => {
+  const caixa = evento.target.closest?.('[data-adic-id]');
+  if (!caixa) return;
+
+  const produtoId = caixa.dataset.adicProd;
+  const adicionalId = caixa.dataset.adicId;
+  const conjunto = adicionaisSel.get(produtoId) || new Set();
+
+  if (caixa.checked) conjunto.add(adicionalId);
+  else conjunto.delete(adicionalId);
+
+  if (conjunto.size) adicionaisSel.set(produtoId, conjunto);
+  else adicionaisSel.delete(produtoId);
+
+  renderResumo();
+});
+
 const form = {
   tipo: 'entrega',        // 'entrega' | 'retirada'
   pagamento: 'dinheiro',  // 'dinheiro' | 'pix' | 'cartao'
@@ -55,7 +149,7 @@ function totaisAtuais() {
 
   form.itens.forEach((qtd, id) => {
     const produto = state.produtos.find((p) => String(p.id) === String(id));
-    if (produto) subtotal += Math.round(Number(produto.preco) * 100) * qtd;
+    if (produto) subtotal += (Math.round(Number(produto.preco) * 100) + centavosAdicionais(id)) * qtd;
   });
 
   let taxa = 0;
@@ -229,6 +323,9 @@ function renderBairros() {
 }
 
 function renderProdutos() {
+  sincronizarAdicionais();
+  carregarCatalogoAdicionais();
+
   const termo = form.busca.trim().toLowerCase();
 
   const disponiveis = state.produtos.filter((p) => p.disponivel);
@@ -265,6 +362,7 @@ function renderProdutos() {
           <button type="button" class="npm-qtd-btn" data-mais="${esc(produto.id)}" aria-label="Aumentar ${esc(produto.nome)}">+</button>
         </div>
       </div>
+      ${blocoAdicionais(produto, qtd)}
     `;
   }).join('');
 }
@@ -445,7 +543,11 @@ function montarPayload(totais) {
     tipo_atendimento: form.tipo,
     cliente_nome: $('npm-nome').value.trim(),
     cliente_whatsapp: $('npm-whatsapp').value.replace(/\D/g, ''),
-    itens: [...form.itens.entries()].map(([produto_id, quantidade]) => ({ produto_id, quantidade })),
+    itens: [...form.itens.entries()].map(([produto_id, quantidade]) => ({
+      produto_id,
+      quantidade,
+      adicionais: [...(adicionaisSel.get(String(produto_id)) || [])].filter((a) => catalogoAdic.itens.has(a))
+    })),
     forma_pagamento: form.pagamento,
     observacao: $('npm-obs').value.trim()
   };
