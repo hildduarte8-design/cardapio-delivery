@@ -43,8 +43,8 @@ function abrir(produto) {
         value="${esc(produto.categoria || '')}" style="width:100%" />
 
       <label for="ed-descricao" style="${ROTULO}">Descrição (opcional)</label>
-      <textarea id="ed-descricao" class="input-padrao" rows="3" maxlength="300"
-        style="width:100%;resize:vertical">${esc(produto.descricao || '')}</textarea>
+      <textarea id="ed-descricao" class="input-padrao" rows="7" maxlength="300"
+        style="width:100%;min-height:160px;resize:none;font-size:16px;line-height:1.45;padding:10px 12px">${esc(produto.descricao || '')}</textarea>
 
       <label for="ed-preco" style="${ROTULO}">Preço (R$)</label>
       <input id="ed-preco" class="input-padrao" type="number" step="0.01" min="0.01" inputmode="decimal"
