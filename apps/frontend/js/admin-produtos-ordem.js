@@ -9,6 +9,7 @@ let ocupado = false;
 
 const catDe = (p) => p.categoria || 'Geral';
 const BTN = 'width:44px;height:44px;flex:none;border:1px solid #f0dfd7;background:#ffffff;color:#38251e;border-radius:10px;font-size:15px;cursor:pointer;';
+const BTN_ITEM = 'width:36px;height:28px;flex:none;border:1px solid #f0dfd7;background:#ffffff;color:#38251e;border-radius:8px;font-size:12px;line-height:1;padding:0;cursor:pointer;';
 const CAB = 'display:flex;align-items:center;gap:8px;margin:16px 0 8px;padding:8px 8px 8px 12px;background:#fff0e8;color:#38251e;border:1px solid #f0dfd7;border-radius:12px;';
 
 function agrupar() {
@@ -63,11 +64,11 @@ function organizar() {
       el.querySelectorAll('.ord-setas').forEach((x) => x.remove());
       const barra = document.createElement('div');
       barra.className = 'ord-setas';
-      barra.style.cssText = 'display:flex;justify-content:flex-end;gap:8px;margin-top:8px;';
+      barra.style.cssText = 'display:flex;flex-direction:column;gap:2px;flex:none;align-self:flex-start;';
       barra.innerHTML =
-        `<button type="button" data-ord-prod="${esc(p.id)}" data-dir="-1" style="${BTN}${i === 0 ? 'opacity:.35;' : ''}" aria-label="Subir item">▲</button>` +
-        `<button type="button" data-ord-prod="${esc(p.id)}" data-dir="1" style="${BTN}${i === g.itens.length - 1 ? 'opacity:.35;' : ''}" aria-label="Descer item">▼</button>`;
-      el.appendChild(barra);
+        `<button type="button" data-ord-prod="${esc(p.id)}" data-dir="-1" style="${BTN_ITEM}${i === 0 ? 'opacity:.35;' : ''}" aria-label="Subir item">▲</button>` +
+        `<button type="button" data-ord-prod="${esc(p.id)}" data-dir="1" style="${BTN_ITEM}${i === g.itens.length - 1 ? 'opacity:.35;' : ''}" aria-label="Descer item">▼</button>`;
+      (el.querySelector('.prod-topo') || el).appendChild(barra);
       lista.appendChild(el);
     });
   });
