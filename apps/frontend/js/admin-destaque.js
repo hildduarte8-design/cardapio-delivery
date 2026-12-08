@@ -34,7 +34,7 @@ function montar() {
       `<label style="display:flex;align-items:center;gap:4px;flex:1;border:1px solid #3a3a3a;border-radius:10px;padding:0 8px;min-height:44px;">` +
       `<span style="font-size:12px;opacity:.7">Promo R$</span>` +
       `<input data-promo="${esc(p.id)}" type="number" step="0.01" min="0.01" inputmode="decimal" value="${txtPromo(p)}" placeholder="—" aria-label="Preço promocional de ${esc(p.nome)}" style="width:100%;background:transparent;color:inherit;border:0;outline:none;font-weight:600;" /></label>`;
-    card.appendChild(linha);
+    (card.querySelector('.prod-menu-painel') || card).appendChild(linha);
   });
   contador();
 }

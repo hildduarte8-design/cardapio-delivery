@@ -30,6 +30,107 @@ export async function carregarProdutos() {
   document.dispatchEvent(new CustomEvent('admin:produtos-carregados'));
 }
 
+let filtroCategoria = 'todas';
+let termoBusca = '';
+
+function semAcento(texto) {
+  return String(texto || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
+function precoPromoValido(produto) {
+  const promo = Number(produto.preco_promocional);
+  return promo > 0 && promo < Number(produto.preco) ? promo : null;
+}
+
+function aplicarFiltro() {
+  const termo = semAcento(termoBusca.trim());
+  let visiveis = 0;
+
+  document.querySelectorAll('#lista-produtos > [data-prod-id]').forEach((card) => {
+    const okCategoria = filtroCategoria === 'todas' || card.dataset.prodCat === filtroCategoria;
+    const okTexto = !termo || (card.dataset.prodBusca || '').includes(termo);
+    const mostrar = okCategoria && okTexto;
+
+    card.style.display = mostrar ? '' : 'none';
+    if (mostrar) visiveis++;
+  });
+
+  const vazio = $('prod-vazio');
+  if (vazio) vazio.style.display = visiveis === 0 && state.produtos.length ? 'block' : 'none';
+}
+
+function atualizarTopo() {
+  const lista = state.produtos || [];
+  const total = lista.length;
+  const ativos = lista.filter((p) => p.disponivel).length;
+  const pct = total ? Math.round((ativos / total) * 100) : 0;
+
+  const resumo = $('prod-resumo');
+  if (resumo) {
+    resumo.innerHTML = `
+      <div class="prod-resumo-linha">
+        <span><b>${ativos}</b> de <b>${total}</b> pratos disponíveis</span>
+        <span class="prod-resumo-pct">${pct}%</span>
+      </div>
+      <div class="prod-barra"><div class="prod-barra-fill" style="width:${pct}%"></div></div>
+    `;
+  }
+
+  const contagem = new Map();
+  lista.forEach((p) => {
+    const categoria = p.categoria || 'Geral';
+    contagem.set(categoria, (contagem.get(categoria) || 0) + 1);
+  });
+
+  if (filtroCategoria !== 'todas' && !contagem.has(filtroCategoria)) filtroCategoria = 'todas';
+
+  const pilulas = $('prod-pilulas');
+  if (pilulas) {
+    const botao = (valor, rotulo, qtd) => `
+      <button type="button" data-cat="${esc(valor)}" class="prod-pilula ${filtroCategoria === valor ? 'prod-pilula-ativa' : ''}">
+        ${esc(rotulo)} (${qtd})
+      </button>`;
+
+    pilulas.innerHTML =
+      botao('todas', 'Todos', total) +
+      [...contagem.entries()].map(([categoria, qtd]) => botao(categoria, categoria, qtd)).join('');
+  }
+
+  aplicarFiltro();
+}
+
+function configurarTopo() {
+  const busca = $('prod-busca');
+  if (busca) {
+    busca.addEventListener('input', () => {
+      termoBusca = busca.value;
+      aplicarFiltro();
+    });
+  }
+
+  const pilulas = $('prod-pilulas');
+  if (pilulas) {
+    pilulas.addEventListener('click', (evento) => {
+      const botao = evento.target.closest('[data-cat]');
+      if (!botao) return;
+      filtroCategoria = botao.dataset.cat;
+      atualizarTopo();
+    });
+  }
+
+  // Menu ⋯: fecha ao tocar numa ação ou fora dele
+  document.addEventListener('click', (evento) => {
+    document.querySelectorAll('.prod-menu[open]').forEach((menu) => {
+      const dentro = menu.contains(evento.target);
+      const acao = evento.target.closest('.prod-menu-painel button');
+      if (!dentro || acao) menu.open = false;
+    });
+  });
+}
+
 function renderProdutos() {
   $('lista-categorias').innerHTML = [
     ...new Set(state.produtos.map((produto) => produto.categoria).filter(Boolean))
@@ -37,100 +138,71 @@ function renderProdutos() {
 
   $('lista-produtos').innerHTML = state.produtos.length
     ? state.produtos.map((produto) => `
-      <div class="p-3 border rounded-xl ${produto.disponivel ? 'bg-white' : 'bg-gray-50 border-gray-300'}">
-        <div class="flex justify-between items-start gap-2">
-          <div class="flex items-start gap-3 min-w-0">
-            <button
-              type="button"
-              data-foto="${esc(produto.id)}"
-              style="${ESTILO_MINIATURA}"
-              title="${produto.imagem_url ? 'Trocar foto' : 'Adicionar foto'}"
-              aria-label="${produto.imagem_url ? 'Trocar foto de' : 'Adicionar foto a'} ${esc(produto.nome)}"
-            >
-              ${
-                produto.imagem_url
-                  ? `<img src="${esc(produto.imagem_url)}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block" />`
-                  : '📷'
-              }
-            </button>
+      <div
+        class="${produto.disponivel ? '' : 'prod-pausado'}"
+        data-prod-id="${esc(produto.id)}"
+        data-prod-cat="${esc(produto.categoria || 'Geral')}"
+        data-prod-busca="${esc(semAcento(produto.nome + ' ' + (produto.categoria || '')))}"
+      >
+        <div class="prod-topo">
+          <button
+            type="button"
+            data-foto="${esc(produto.id)}"
+            style="${ESTILO_MINIATURA}"
+            title="${produto.imagem_url ? 'Trocar foto' : 'Adicionar foto'}"
+            aria-label="${produto.imagem_url ? 'Trocar foto de' : 'Adicionar foto a'} ${esc(produto.nome)}"
+          >
+            ${
+              produto.imagem_url
+                ? `<img src="${esc(produto.imagem_url)}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block" />`
+                : '📷'
+            }
+          </button>
 
-            <div class="min-w-0 ${produto.disponivel ? '' : 'opacity-60'}">
-              <h3 class="font-bold text-sm">${esc(produto.nome)}</h3>
-              <p class="text-xs text-gray-500">
-                ${esc(produto.categoria || 'Geral')}
-                ${produto.descricao ? ` • ${esc(produto.descricao)}` : ''}
-              </p>
+          <div class="prod-info">
+            <h3>${esc(produto.nome)}</h3>
+            <p class="prod-meta">${esc(produto.categoria || 'Geral')}${produto.destaque ? ' · ⭐ Destaque' : ''}</p>
+            <div class="prod-preco">
               ${
-                produto.imagem_url
-                  ? `<button type="button" data-foto-remover="${esc(produto.id)}" class="text-xs text-gray-500" style="text-decoration:underline;background:none;border:0;padding:0;margin-top:4px;cursor:pointer">Remover foto</button>`
-                  : ''
+                precoPromoValido(produto) !== null
+                  ? `<s>${esc(brl.format(Number(produto.preco)))}</s> <b>${esc(brl.format(precoPromoValido(produto)))}</b>`
+                  : `<b>${esc(brl.format(Number(produto.preco)))}</b>`
               }
             </div>
           </div>
-          <span class="shrink-0 text-xs font-bold px-2 py-0.5 rounded-full ${
-            produto.disponivel
-              ? 'bg-green-100 text-green-700'
-              : 'bg-yellow-100 text-yellow-700'
-          }">
-            ${produto.disponivel ? 'Ativo' : 'Pausado'}
-          </span>
         </div>
 
-        <div class="flex items-center gap-2 mt-3">
-          <label class="flex items-center border rounded-lg px-2 bg-gray-50">
-            <span class="text-xs text-gray-500">R$</span>
-            <input
-              data-preco="${esc(produto.id)}"
-              type="number"
-              step="0.01"
-              min="0.01"
-              inputmode="decimal"
-              value="${Number(produto.preco).toFixed(2)}"
-              aria-label="Preço de ${esc(produto.nome)}"
-              class="w-20 p-2 bg-transparent text-sm font-semibold outline-none"
-            />
-          </label>
-
+        <div class="prod-acoes">
           <button
+            type="button"
+            role="switch"
+            aria-checked="${produto.disponivel ? 'true' : 'false'}"
+            aria-label="${produto.disponivel ? 'Pausar' : 'Ativar'} ${esc(produto.nome)}"
             data-toggle="${esc(produto.id)}"
-            class="flex-1 px-3 py-2 text-xs font-bold rounded-lg border ${
-              produto.disponivel
-                ? 'bg-yellow-50 text-yellow-700 border-yellow-200'
-                : 'bg-green-50 text-green-700 border-green-200'
-            }"
-          >
-            ${produto.disponivel ? 'Pausar' : 'Ativar'}
-          </button>
+            class="prod-switch"
+          ></button>
+          <span class="prod-estado">${produto.disponivel ? 'Disponível' : 'Pausado'}</span>
 
-          <button
-            data-del="${esc(produto.id)}"
-            class="px-3 py-2 text-xs font-bold rounded-lg border bg-red-50 text-red-600 border-red-200"
-          >
-                        Excluir
-          </button>
-        </div>
+          <button type="button" data-editar="${esc(produto.id)}" class="prod-editar">✏️ Editar</button>
 
-                <div style="display:flex;gap:8px;margin-top:8px">
-          <button
-            type="button"
-            data-editar="${esc(produto.id)}"
-            class="px-3 py-2 text-xs font-bold rounded-lg border"
-            style="flex:1"
-          >
-            ✏️ Editar
-          </button>
-          <button
-            type="button"
-            data-adicionais="${esc(produto.id)}"
-            class="px-3 py-2 text-xs font-bold rounded-lg border"
-            style="flex:1"
-          >
-            ➕ Adicionais
-          </button>
+          <details class="prod-menu">
+            <summary aria-label="Mais ações de ${esc(produto.nome)}">⋯</summary>
+            <div class="prod-menu-painel">
+              <button type="button" data-adicionais="${esc(produto.id)}" class="prod-item">➕ Adicionais</button>
+              ${
+                produto.imagem_url
+                  ? `<button type="button" data-foto-remover="${esc(produto.id)}" class="prod-item">🖼️ Remover foto</button>`
+                  : ''
+              }
+              <button type="button" data-del="${esc(produto.id)}" class="prod-item prod-excluir">🗑️ Excluir</button>
+            </div>
+          </details>
         </div>
       </div>
     `).join('')
         : '<p class="text-sm text-gray-500">Nenhum produto cadastrado ainda.</p>';
+
+  atualizarTopo();
 
   document.dispatchEvent(new CustomEvent('admin:produtos-renderizados'));
 }
@@ -380,6 +452,7 @@ async function cadastrarProduto(evento) {
 function configurarEventos() {
   prepararCampoFoto();
   inputFoto = criarInputFoto();
+  configurarTopo();
 
   $('lista-produtos').addEventListener('click', async (evento) => {
     const alternar = evento.target.closest('[data-toggle]');
