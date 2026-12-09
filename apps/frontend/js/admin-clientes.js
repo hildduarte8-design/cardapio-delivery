@@ -36,17 +36,189 @@ function ultimo(iso) {
   return `${d.toLocaleDateString('pt-BR')} (${dias <= 0 ? 'hoje' : 'há ' + dias + (dias === 1 ? ' dia' : ' dias')})`;
 }
 
+const DIAS_ATENCAO = 15;
+const DIAS_SUMIDO = 30;
+const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const BTN_SUAVE = 'min-height:40px;padding:0 12px;border:1px solid rgba(127,127,127,.45);border-radius:10px;background:transparent;color:inherit;font-weight:700;font-size:13px;cursor:pointer;';
+let filtro = 'todos';
+const fichas = new Map();
+let zapCliente = null;
+
+function diasSem(c) {
+  if (!c.ultimo_pedido_em) return -1;
+  const d = new Date(c.ultimo_pedido_em);
+  if (isNaN(d)) return -1;
+  return Math.max(0, Math.floor((Date.now() - d.getTime()) / 86400000));
+}
+
+function seloSituacao(c) {
+  const dias = diasSem(c);
+  if (dias < DIAS_ATENCAO) return '';
+  const forte = dias >= DIAS_SUMIDO;
+  const base = 'display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;';
+  return forte
+    ? `<span style="${base}background:#fde8e6;color:#a52a1f;">Sumido há ${dias} dias</span>`
+    : `<span style="${base}background:#fff1d6;color:#8a5a00;">Sem pedir há ${dias} dias</span>`;
+}
+
+function desenharFiltros(sumidos) {
+  const raiz = $('clientes-lista');
+  if (!raiz) return;
+  let caixa = $('clientes-filtros');
+  if (!caixa) {
+    caixa = document.createElement('div');
+    caixa.id = 'clientes-filtros';
+    caixa.style.cssText = 'display:flex;gap:8px;margin:0 0 12px;overflow-x:auto;';
+    raiz.before(caixa);
+  }
+  const chip = (valor, rotulo) => {
+    const on = filtro === valor;
+    return `<button type="button" data-filtro="${valor}" style="flex:none;min-height:38px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:800;cursor:pointer;border:1px solid ${on ? '#C9A24B' : 'rgba(127,127,127,.45)'};background:${on ? '#C9A24B' : 'transparent'};color:${on ? '#16171A' : 'inherit'};">${rotulo}</button>`;
+  };
+  caixa.innerHTML = chip('todos', `Todos (${clientes.length})`) + chip('sumidos', `Sumidos (${sumidos})`);
+}
+
+function blocoFicha(c) {
+  const f = fichas.get(c.id);
+  const caixa = 'margin-top:10px;padding-top:10px;border-top:1px solid rgba(127,127,127,.3);';
+  if (!f) {
+    return `<div style="${caixa}"><button type="button" data-ficha="${esc(c.id)}" style="${BTN_SUAVE}">📊 Ver histórico de compras</button></div>`;
+  }
+  if (f.carregando) return `<div style="${caixa}font-size:12.5px;opacity:.7;">Calculando…</div>`;
+  const media = f.pedidos ? f.total / f.pedidos : 0;
+  const cel = (rotulo, valor) =>
+    `<div style="flex:1;min-width:0;"><div style="font-size:11.5px;opacity:.7;">${rotulo}</div><div style="font-size:15px;font-weight:800;">${valor}</div></div>`;
+  return `<div style="${caixa}">
+    <div style="display:flex;gap:8px;">${cel('Pedidos', f.pedidos)}${cel('Total gasto', esc(brl.format(f.total)))}${cel('Ticket médio', esc(brl.format(media)))}</div>
+    ${f.cheio ? '<div style="font-size:11.5px;opacity:.65;margin-top:6px;">Considerando os 1000 pedidos mais recentes.</div>' : ''}
+  </div>`;
+}
+
+async function abrirFicha(c) {
+  const atual = fichas.get(c.id);
+  if (atual && atual.carregando) return;
+  fichas.set(c.id, { carregando: true });
+  render();
+
+  const n = digitos(c.telefone);
+  const semDDI = n.startsWith('55') && n.length > 11 ? n.slice(2) : n;
+  const variantes = [...new Set([n, semDDI, '55' + semDDI])].filter((v) => v.length >= 10);
+
+  if (!variantes.length) {
+    fichas.delete(c.id);
+    render();
+    return aviso('Cliente sem telefone válido.');
+  }
+
+  const { data, error } = await sb
+    .from('pedidos')
+    .select('total, status, created_at, data_venda')
+    .eq('restaurante_id', state.rest.id)
+    .in('cliente_whatsapp', variantes)
+    .neq('status', 'cancelado')
+    .order('created_at', { ascending: false })
+    .limit(1000);
+
+  if (error) {
+    fichas.delete(c.id);
+    render();
+    return tratarErro(error, 'Não foi possível carregar o histórico.');
+  }
+
+  const lista = data || [];
+  const total = lista.reduce((soma, p) => soma + (Number(p.total) || 0), 0);
+  fichas.set(c.id, { pedidos: lista.length, total, cheio: lista.length >= 1000 });
+  render();
+}
+
+function modelos(c) {
+  const primeiro = String(c.nome || '').trim().split(/\s+/)[0];
+  const oi = 'Oi' + (primeiro ? ' ' + primeiro : '');
+  const loja = (state.rest && state.rest.nome) || 'nossa loja';
+  return [
+    { id: 'reativar', rotulo: 'Sumido', texto: `${oi}, tudo bem? Faz um tempinho que você não pede na ${loja} e a gente sentiu sua falta! 😊 Que tal pedir hoje? Qualquer coisa é só chamar aqui.` },
+    { id: 'brinde', rotulo: 'Brinde', texto: `${oi}! Seu cartão fidelidade da ${loja} está completo e tem um brinde esperando por você! 🎁 É só nos avisar para resgatar.` },
+    { id: 'promo', rotulo: 'Promoção', texto: `${oi}! Hoje tem promoção na ${loja}: [descreva a promoção aqui]. Quer aproveitar?` },
+    { id: 'oi', rotulo: 'Conversar', texto: `${oi}, tudo bem?` }
+  ];
+}
+
+function urlZap(tel, texto) {
+  let n = digitos(tel);
+  if (n.length < 10) return null;
+  if (!n.startsWith('55') && n.length <= 11) n = '55' + n;
+  return `https://wa.me/${n}?text=${encodeURIComponent(texto)}`;
+}
+
+function fecharZap() {
+  const janela = $('zap-modal');
+  if (janela) janela.remove();
+  zapCliente = null;
+}
+
+function trocarModelo(id) {
+  if (!zapCliente) return;
+  const lista = modelos(zapCliente);
+  const modelo = lista.find((m) => m.id === id) || lista[0];
+  const area = $('zap-texto');
+  if (area) area.value = modelo.texto;
+
+  const chips = $('zap-chips');
+  if (chips) {
+    chips.innerHTML = lista.map((m) => {
+      const on = m.id === modelo.id;
+      return `<button type="button" data-zap-modelo="${m.id}" style="flex:none;min-height:38px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:800;cursor:pointer;border:1px solid ${on ? '#9f3c16' : '#f0dfd7'};background:${on ? '#9f3c16' : '#ffffff'};color:${on ? '#ffffff' : '#38251e'};">${esc(m.rotulo)}</button>`;
+    }).join('');
+  }
+}
+
+function abrirZap(c) {
+  fecharZap();
+  zapCliente = c;
+
+  const dias = diasSem(c);
+  const inicial = (c.selos_fidelidade || 0) >= META ? 'brinde' : dias >= DIAS_ATENCAO ? 'reativar' : 'oi';
+
+  const janela = document.createElement('div');
+  janela.id = 'zap-modal';
+  janela.setAttribute('role', 'dialog');
+  janela.setAttribute('aria-modal', 'true');
+  janela.setAttribute('aria-label', 'Mensagem de WhatsApp');
+  janela.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center;';
+  janela.innerHTML = `
+    <div style="width:100%;max-width:560px;max-height:92vh;overflow:auto;background:#ffffff;color:#38251e;border-radius:20px 20px 0 0;border:1px solid #f0dfd7;padding:16px 16px 20px">
+      <h2 style="font-size:16px;font-weight:700;margin:0 0 10px">Mensagem para ${esc(c.nome || 'o cliente')}</h2>
+      <div id="zap-chips" style="display:flex;gap:8px;overflow-x:auto;margin-bottom:10px;"></div>
+      <textarea id="zap-texto" rows="7" maxlength="600"
+        style="width:100%;min-height:170px;resize:none;font-size:16px;line-height:1.45;padding:10px 12px;border:1px solid #f0dfd7;border-radius:10px;background:#fffaf7;color:#38251e"></textarea>
+      <p style="font-size:12px;color:#88766e;margin:8px 0 0">Abre o WhatsApp com o texto pronto. Você revisa e envia.</p>
+      <div style="display:flex;gap:8px;margin-top:14px">
+        <button type="button" id="zap-cancelar" style="flex:1;min-height:44px;border:1px solid #f0dfd7;border-radius:10px;background:#ffffff;color:#38251e;font-weight:700;cursor:pointer">Cancelar</button>
+        <button type="button" id="zap-abrir" style="flex:1;min-height:44px;border:0;border-radius:10px;background:#9f3c16;color:#ffffff;font-weight:700;cursor:pointer">Abrir no WhatsApp</button>
+      </div>
+    </div>`;
+  document.body.appendChild(janela);
+  trocarModelo(inicial);
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') fecharZap();
+});
+
 function render() {
   const raiz = $('clientes-lista');
   if (!raiz) return;
   const termo = normalizar(busca).trim();
   const num = digitos(busca);
-  const lista = clientes.filter((c) => !termo ||
-    normalizar(c.nome).includes(termo) || (num.length >= 3 && digitos(c.telefone).includes(num)));
+  const lista = clientes.filter((c) =>
+    (filtro !== 'sumidos' || diasSem(c) >= DIAS_ATENCAO) &&
+    (!termo || normalizar(c.nome).includes(termo) || (num.length >= 3 && digitos(c.telefone).includes(num))));
 
   const cheios = clientes.filter((c) => (c.selos_fidelidade || 0) >= META).length;
+  const sumidos = clientes.filter((c) => diasSem(c) >= DIAS_ATENCAO).length;
+  desenharFiltros(sumidos);
   $('clientes-resumo').textContent =
-    `${clientes.length} ${clientes.length === 1 ? 'cliente' : 'clientes'} · ${cheios} com cartão cheio (${META} selos)`;
+    `${clientes.length} ${clientes.length === 1 ? 'cliente' : 'clientes'} · ${cheios} com cartão cheio (${META} selos) · ${sumidos} sem pedir há ${DIAS_ATENCAO}+ dias`;
 
   if (!lista.length) {
     raiz.innerHTML = `<p class="secao-desc">${clientes.length ? 'Nenhum cliente encontrado.' : 'Ainda não há clientes cadastrados.'}</p>`;
@@ -63,8 +235,9 @@ function render() {
           <strong style="font-size:15px;">${esc(c.nome || 'Sem nome')}</strong>
           <div style="font-size:12.5px;opacity:.75;margin-top:2px;">${esc(fone(c.telefone))}</div>
           <div style="font-size:12px;opacity:.65;margin-top:2px;">Último pedido: ${esc(ultimo(c.ultimo_pedido_em))}</div>
+          ${seloSituacao(c)}
         </div>
-        ${zap ? `<a href="${esc(zap)}" target="_blank" rel="noopener noreferrer" style="${BTN}display:inline-flex;align-items:center;text-decoration:none;font-size:13px;flex:none;">WhatsApp</a>` : ''}
+        ${zap ? `<button type="button" data-zap="${esc(c.id)}" style="${BTN}display:inline-flex;align-items:center;font-size:13px;flex:none;">WhatsApp</button>` : ''}
       </div>
       <div style="margin-top:10px;">
         <div style="display:flex;justify-content:space-between;font-size:12.5px;"><span>Fidelidade</span><strong>${selos}/${META}</strong></div>
@@ -75,6 +248,7 @@ function render() {
         <button type="button" data-selo="${esc(c.id)}" data-d="1" style="${BTN}" aria-label="Dar um selo (pede motivo)">+</button>
         ${selos >= META ? `<button type="button" data-resgatar="${esc(c.id)}" style="${BTN}flex:1;background:#C9A24B;color:#16171A;border-color:#C9A24B;font-size:14px;">🎁 Resgatar brinde</button>` : '<span style="flex:1"></span>'}
       </div>
+      ${blocoFicha(c)}
     </div>`;
   }).join('');
 }
@@ -91,6 +265,7 @@ async function carregar() {
   carregando = false;
   if (error) return tratarErro(error, 'Erro ao carregar clientes.');
   clientes = data || [];
+  fichas.clear();
   render();
 }
 
@@ -130,6 +305,40 @@ document.addEventListener('click', async (e) => {
     if (c && confirm(`Resgatar o brinde de ${c.nome || 'este cliente'}? Isso desconta ${META} selos.`)) {
       await ajustar(c, -META, 'Brinde resgatado', 'resgate', 'Brinde resgatado');
     }
+  }
+});
+
+document.addEventListener('click', (e) => {
+  const chip = e.target.closest('[data-filtro]');
+  if (chip) { filtro = chip.dataset.filtro; render(); return; }
+
+  const ficha = e.target.closest('[data-ficha]');
+  if (ficha) {
+    const c = achar(clientes, ficha.dataset.ficha);
+    if (c) abrirFicha(c);
+    return;
+  }
+
+  const zap = e.target.closest('[data-zap]');
+  if (zap) {
+    const c = achar(clientes, zap.dataset.zap);
+    if (c) abrirZap(c);
+    return;
+  }
+
+  const modelo = e.target.closest('[data-zap-modelo]');
+  if (modelo) { trocarModelo(modelo.dataset.zapModelo); return; }
+
+  if (e.target.id === 'zap-cancelar' || e.target.id === 'zap-modal') { fecharZap(); return; }
+
+  if (e.target.id === 'zap-abrir' && zapCliente) {
+    const texto = ($('zap-texto').value || '').trim();
+    if (!texto) return aviso('Escreva a mensagem.');
+    if (texto.includes('[descreva')) return aviso('Preencha a promoção antes de abrir o WhatsApp.');
+    const url = urlZap(zapCliente.telefone, texto);
+    if (!url) return aviso('Telefone inválido.');
+    window.open(url, '_blank', 'noopener,noreferrer');
+    fecharZap();
   }
 });
 
