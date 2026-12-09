@@ -81,6 +81,76 @@ async function buscarOrdemCategorias() {
   organizar();
 }
 
+// ---- Transição leve ao reordenar ----
+(function injetarCssOrdem() {
+  if (document.getElementById('ord-anim-css')) return;
+  const estilo = document.createElement('style');
+  estilo.id = 'ord-anim-css';
+  estilo.textContent =
+    '@keyframes ord-flash{0%{box-shadow:0 0 0 3px rgba(159,60,22,.5)}100%{box-shadow:0 0 0 3px rgba(159,60,22,0)}}' +
+    '.ord-flash{animation:ord-flash 1s ease-out}';
+  document.head.appendChild(estilo);
+})();
+
+const SEL_ANIMAVEIS = '#lista-produtos > [data-prod-id], #lista-produtos > .ord-cab';
+
+function chaveDe(el) {
+  if (el.dataset.prodId) return 'p:' + el.dataset.prodId;
+  const botao = el.querySelector('[data-ord-abrir]');
+  return botao ? 'c:' + botao.dataset.ordAbrir : null;
+}
+
+function posicoes() {
+  const mapa = new Map();
+  document.querySelectorAll(SEL_ANIMAVEIS).forEach((el) => {
+    if (el.style.display === 'none') return;
+    const chave = chaveDe(el);
+    if (chave) mapa.set(chave, el.getBoundingClientRect().top);
+  });
+  return mapa;
+}
+
+function animar(antes, chaveMovida) {
+  const reduzido = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const movidos = [];
+
+  if (!reduzido) {
+    document.querySelectorAll(SEL_ANIMAVEIS).forEach((el) => {
+      if (el.style.display === 'none') return;
+      const chave = chaveDe(el);
+      const topoAntes = chave ? antes.get(chave) : undefined;
+      if (topoAntes === undefined) return;
+      const delta = topoAntes - el.getBoundingClientRect().top;
+      if (Math.abs(delta) < 2) return;
+      el.style.transition = 'none';
+      el.style.transform = `translateY(${delta}px)`;
+      movidos.push(el);
+    });
+
+    if (movidos.length) {
+      void document.body.offsetHeight; // força o navegador a registrar o ponto de partida
+      movidos.forEach((el) => {
+        el.style.transition = 'transform .22s ease';
+        el.style.transform = '';
+      });
+      setTimeout(() => movidos.forEach((el) => { el.style.transition = ''; }), 260);
+    }
+  }
+
+  const alvo = [...document.querySelectorAll(SEL_ANIMAVEIS)].find((el) => chaveDe(el) === chaveMovida);
+  if (!alvo) return;
+
+  alvo.classList.remove('ord-flash');
+  void alvo.offsetWidth;
+  alvo.classList.add('ord-flash');
+  setTimeout(() => alvo.classList.remove('ord-flash'), 1100);
+
+  const r = alvo.getBoundingClientRect();
+  if (r.top < 60 || r.bottom > window.innerHeight - 60) {
+    alvo.scrollIntoView({ block: 'nearest', behavior: reduzido ? 'auto' : 'smooth' });
+  }
+}
+
 async function moverCategoria(nome, dir) {
   if (ocupado) return;
   const nomes = agrupar().map((g) => g.nome);
@@ -95,7 +165,9 @@ async function moverCategoria(nome, dir) {
 
   if (error || !data || !data.length) return tratarErro(error, 'Não foi possível salvar a ordem das categorias.');
   ordemCats = nomes;
+  const antes = posicoes();
   organizar();
+  animar(antes, 'c:' + nome);
 }
 
 async function moverProduto(id, dir) {
@@ -121,7 +193,9 @@ async function moverProduto(id, dir) {
     return;
   }
   mudancas.forEach((m) => { m.x.ordem = m.ordem; });
+  const antes = posicoes();
   organizar();
+  animar(antes, 'p:' + String(id));
 }
 
 document.addEventListener('click', (e) => {
