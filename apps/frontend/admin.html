@@ -4149,10 +4149,9 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
 
       <!-- Aparência e sessão -->
       <section class="secao-admin">
-        <h2 class="secao-titulo">Aparência e sessão</h2>
-        <p class="secao-desc">O modo escolhido fica salvo neste aparelho.</p>
+        <h2 class="secao-titulo">Sessão</h2>
+        <p class="secao-desc">Encerra o acesso ao painel neste aparelho.</p>
         <div style="display:flex; flex-direction:column; gap:10px;">
-          <button type="button" id="tema-btn-conta" data-tema-alternar class="btn-destaque">Mudar para o modo claro</button>
           <button type="button" data-sair-conta class="btn-destaque" style="background:var(--vermelho-bg);color:var(--vermelho);border:1px solid var(--vermelho);">Sair da conta</button>
         </div>
       </section>
@@ -4169,6 +4168,6 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
 
   <script type="module" src="./js/admin.js"></script>
 <script type="module" src="js/admin-sino.js"></script>
-<script type="module" src="js/admin-tema.js"></script>
+<script type="module" src="js/admin-sair-conta.js"></script>
 </body>
 </html>
