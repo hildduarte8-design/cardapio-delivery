@@ -205,6 +205,11 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') fecharZap();
 });
 
+const POR_PAGINA = 20;
+let pagina = 1;
+let chaveLista = '';
+const abertos = new Set();
+
 function render() {
   const raiz = $('clientes-lista');
   if (!raiz) return;
@@ -220,38 +225,79 @@ function render() {
   $('clientes-resumo').textContent =
     `${clientes.length} ${clientes.length === 1 ? 'cliente' : 'clientes'} · ${cheios} com cartão cheio (${META} selos) · ${sumidos} sem pedir há ${DIAS_ATENCAO}+ dias`;
 
+  // Mudou busca ou filtro: volta para a primeira página
+  const chave = `${filtro}|${busca}`;
+  if (chave !== chaveLista) { chaveLista = chave; pagina = 1; }
+
   if (!lista.length) {
     raiz.innerHTML = `<p class="secao-desc">${clientes.length ? 'Nenhum cliente encontrado.' : 'Ainda não há clientes cadastrados.'}</p>`;
     return;
   }
 
-  raiz.innerHTML = lista.map((c) => {
+  const paginas = Math.max(1, Math.ceil(lista.length / POR_PAGINA));
+  if (pagina > paginas) pagina = paginas;
+  if (pagina < 1) pagina = 1;
+  const inicio = (pagina - 1) * POR_PAGINA;
+  const visiveis = lista.slice(inicio, inicio + POR_PAGINA);
+
+  const cartao = (c) => {
     const selos = c.selos_fidelidade || 0;
     const pct = Math.min(100, Math.round((selos / META) * 100));
     const zap = linkZap(c.telefone, c.nome);
-    return `<div style="border:1px solid #3a3a3a;border-radius:14px;padding:12px;margin-bottom:10px;background:#2a2a2a;color:#F2EFE8;">
-      <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
-        <div style="min-width:0;">
-          <strong style="font-size:15px;">${esc(c.nome || 'Sem nome')}</strong>
-          <div style="font-size:12.5px;opacity:.75;margin-top:2px;">${esc(fone(c.telefone))}</div>
-          <div style="font-size:12px;opacity:.65;margin-top:2px;">Último pedido: ${esc(ultimo(c.ultimo_pedido_em))}</div>
-          ${seloSituacao(c)}
-        </div>
+    const aberto = abertos.has(String(c.id));
+    const cheio = selos >= META;
+    const cont = `${String(selos).padStart(2, '0')}/${String(META).padStart(2, '0')}`;
+    const topo = `<div style="display:flex;align-items:center;gap:8px;">
+        <button type="button" data-abrir="${esc(c.id)}" aria-expanded="${aberto}" style="flex:1;min-width:0;min-height:44px;display:flex;align-items:center;gap:8px;text-align:left;font-weight:800;font-size:15px;color:inherit;background:none;border:0;cursor:pointer;padding:0;">
+          <span style="flex:none;font-size:11px;opacity:.6;">${aberto ? '▾' : '▸'}</span>
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(c.nome || 'Sem nome')}</span>
+        </button>
+        <span title="Fidelidade" style="flex:none;font-size:13px;font-weight:800;${cheio ? 'color:#C9A24B;' : 'opacity:.8;'}">${cont}</span>
         ${zap ? `<button type="button" data-zap="${esc(c.id)}" style="${BTN}display:inline-flex;align-items:center;font-size:13px;flex:none;">WhatsApp</button>` : ''}
-      </div>
-      <div style="margin-top:10px;">
-        <div style="display:flex;justify-content:space-between;font-size:12.5px;"><span>Fidelidade</span><strong>${selos}/${META}</strong></div>
-        <div style="height:8px;border-radius:6px;background:#1f1f1f;margin-top:4px;overflow:hidden;"><div style="height:100%;width:${pct}%;background:#C9A24B;"></div></div>
-      </div>
-      <div style="display:flex;gap:8px;margin-top:10px;align-items:center;">
-        <button type="button" data-selo="${esc(c.id)}" data-d="-1" style="${BTN}" aria-label="Tirar um selo (pede motivo)">−</button>
-        <button type="button" data-selo="${esc(c.id)}" data-d="1" style="${BTN}" aria-label="Dar um selo (pede motivo)">+</button>
-        ${selos >= META ? `<button type="button" data-resgatar="${esc(c.id)}" style="${BTN}flex:1;background:#C9A24B;color:#16171A;border-color:#C9A24B;font-size:14px;">🎁 Resgatar brinde</button>` : '<span style="flex:1"></span>'}
-      </div>
-      ${blocoFicha(c)}
-    </div>`;
-  }).join('');
+      </div>`;
+    const detalhes = aberto ? `<div style="margin-top:6px;padding-top:10px;border-top:1px solid rgba(127,127,127,.35);">
+        <div style="font-size:12.5px;opacity:.75;">${esc(fone(c.telefone))}</div>
+        <div style="font-size:12px;opacity:.65;margin-top:2px;">Último pedido: ${esc(ultimo(c.ultimo_pedido_em))}</div>
+        ${seloSituacao(c)}
+        <div style="margin-top:10px;">
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;"><span>Fidelidade</span><strong>${selos}/${META}</strong></div>
+          <div style="height:8px;border-radius:6px;background:#1f1f1f;margin-top:4px;overflow:hidden;"><div style="height:100%;width:${pct}%;background:#C9A24B;"></div></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px;align-items:center;">
+          <button type="button" data-selo="${esc(c.id)}" data-d="-1" style="${BTN}" aria-label="Tirar um selo (pede motivo)">−</button>
+          <button type="button" data-selo="${esc(c.id)}" data-d="1" style="${BTN}" aria-label="Dar um selo (pede motivo)">+</button>
+          ${cheio ? `<button type="button" data-resgatar="${esc(c.id)}" style="${BTN}flex:1;background:#C9A24B;color:#16171A;border-color:#C9A24B;font-size:14px;">🎁 Resgatar brinde</button>` : '<span style="flex:1"></span>'}
+        </div>
+        ${blocoFicha(c)}
+      </div>` : '';
+    return `<div style="border:1px solid #3a3a3a;border-radius:14px;padding:6px 12px;margin-bottom:8px;background:#2a2a2a;color:#F2EFE8;">${topo}${detalhes}</div>`;
+  };
+
+  const nav = paginas > 1 ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 4px;">
+      <button type="button" data-pag="ant" ${pagina <= 1 ? 'disabled' : ''} style="${BTN}${pagina <= 1 ? 'opacity:.4;cursor:default;' : ''}">‹ Anterior</button>
+      <span style="font-size:13px;opacity:.8;">Página ${pagina} de ${paginas}</span>
+      <button type="button" data-pag="prox" ${pagina >= paginas ? 'disabled' : ''} style="${BTN}${pagina >= paginas ? 'opacity:.4;cursor:default;' : ''}">Próxima ›</button>
+    </div>` : '';
+
+  raiz.innerHTML = visiveis.map(cartao).join('') + nav;
 }
+
+document.addEventListener('click', (e) => {
+  const ab = e.target.closest('[data-abrir]');
+  if (ab) {
+    const id = String(ab.dataset.abrir);
+    if (abertos.has(id)) abertos.delete(id); else abertos.add(id);
+    render();
+    return;
+  }
+  const pg = e.target.closest('[data-pag]');
+  if (pg && !pg.disabled) {
+    pagina += pg.dataset.pag === 'prox' ? 1 : -1;
+    render();
+    const topo = $('clientes-resumo');
+    if (topo) topo.scrollIntoView({ block: 'start' });
+  }
+});
 
 async function carregar() {
   if (carregando || !state.rest || !sb) return;
