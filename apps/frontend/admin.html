@@ -3742,6 +3742,23 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
 }
 
   </style>
+<script>try{if(localStorage.getItem('cardapio-admin-theme')==='dark')document.documentElement.setAttribute('data-admin-theme','dark');}catch(e){}</script>
+<style id="tema-admin-etapa1">
+  #tema-btn { flex:none; width:44px; height:44px; display:flex; align-items:center; justify-content:center;
+    border-radius:12px; font-size:20px; line-height:1; cursor:pointer; background:none; border:0; color:inherit; }
+  html[data-admin-theme="dark"] { color-scheme: dark; }
+  html[data-admin-theme="dark"] body:has(#tela-admin:not(.hidden)) { background:#171513 !important; }
+  html[data-admin-theme="dark"] #tela-admin .lateral { background:#201d1a !important; border-color:#49413b !important; }
+  html[data-admin-theme="dark"] #tela-admin .lateral .admin-rest-nome { color:#e17a4e !important; }
+  html[data-admin-theme="dark"] #tela-admin .lateral .admin-rest-link { color:#b9aaa0 !important; }
+  html[data-admin-theme="dark"] #tela-admin .nav-abas { background:#201d1a !important; border-color:#49413b !important; box-shadow:0 -6px 20px rgba(0,0,0,.45) !important; }
+  html[data-admin-theme="dark"] #tela-admin .nav-tab { color:#d8cbc1 !important; }
+  html[data-admin-theme="dark"] #tela-admin .nav-tab:hover { background:#332e29 !important; color:#f4eee8 !important; }
+  html[data-admin-theme="dark"] #tela-admin .nav-tab.ativa { background:#3a2a22 !important; color:#e17a4e !important; }
+  html[data-admin-theme="dark"] #tela-admin .btn-sair { background:#292522 !important; color:#e17a4e !important; border-color:#49413b !important; }
+  html[data-admin-theme="dark"] #tela-admin .admin-header { background:#292522 !important; border-color:#49413b !important; }
+  html[data-admin-theme="dark"] #tela-admin .admin-header .admin-rest-nome { color:#f4eee8 !important; }
+</style>
 </head>
 <body>
 
@@ -4169,5 +4186,6 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   <script type="module" src="./js/admin.js"></script>
 <script type="module" src="js/admin-sino.js"></script>
 <script type="module" src="js/admin-sair-conta.js"></script>
+<script type="module" src="js/admin-tema.js"></script>
 </body>
 </html>
