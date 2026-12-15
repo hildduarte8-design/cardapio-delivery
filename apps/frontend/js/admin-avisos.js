@@ -1,3 +1,4 @@
+import { tornarRecolhivel } from './admin-conta-recolhivel.js';
 // Aba Conta: avisos de pedido novo neste aparelho (notificação push, mesmo com a tela bloqueada).
 import { sb } from './admin-supabase.js';
 import { state } from './admin-state.js';
@@ -169,6 +170,7 @@ export function montarCartaoAvisos() {
   dica.textContent = 'Toca no celular quando chega um pedido, mesmo com a tela bloqueada ou com outro app aberto, e repete até você aceitar. Ative em cada aparelho que vai receber pedidos.';
 
   cartao.append(rotulo, status, botao, dica);
+  tornarRecolhivel(cartao);
   referencia.before(cartao);
 
   atualizarAvisos();

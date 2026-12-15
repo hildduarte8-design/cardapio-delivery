@@ -1,3 +1,4 @@
+import { tornarRecolhivel } from './admin-conta-recolhivel.js';
 // Aba Conta: identidade visual do cardápio (logo, banner e cores).
 // - Cores: prévia ao vivo, avisos de legibilidade e travas iguais às do cardápio.
 // - Imagens: reduzidas no navegador (WebP) e enviadas para a pasta do próprio restaurante no Storage.
@@ -570,6 +571,7 @@ function montarCartaoPrevisao() {
     </div>
     <button type="button" id="btn-salvar-previsao" class="${botaoCores.className}">Salvar previsão</button>`;
 
+  tornarRecolhivel(cartao);
   cartaoPix.after(cartao);
   $('chk-previsao-ativa').addEventListener('change', mostrarDetalhesPrevisao);
   $('btn-salvar-previsao').addEventListener('click', salvarPrevisao);
@@ -622,6 +624,7 @@ function montarCartaoChavePix() {
   salvar.addEventListener('click', salvarChavePix);
 
   cartao.append(rotulo, campo, dica, salvar);
+  tornarRecolhivel(cartao);
   bloco.before(cartao);
   montarCartaoPrevisao();
   montarCartaoHorarios();
@@ -799,6 +802,7 @@ function montarCartaoHorarios() {
       Salvar horários
     </button>`;
 
+  tornarRecolhivel(cartao);
   cartaoPix.after(cartao);
 
   DIAS_HORARIOS.forEach(([dia]) => {
@@ -906,6 +910,7 @@ function montarCartaoWhatsapp() {
   salvar.addEventListener('click', salvarWhatsapp);
 
   cartao.append(rotulo, campo, dica, salvar);
+  tornarRecolhivel(cartao);
   cartaoPix.before(cartao);
 
   preencherWhatsapp();
