@@ -3759,6 +3759,21 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   html[data-admin-theme="dark"] #tela-admin .admin-header { background:#292522 !important; border-color:#49413b !important; }
   html[data-admin-theme="dark"] #tela-admin .admin-header .admin-rest-nome { color:#f4eee8 !important; }
 </style>
+<style id="conta-acordeao-css">
+  #aba-config details.conta-acordeao > summary.secao-titulo {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    min-height: 44px; margin: 0; cursor: pointer; list-style: none; user-select: none;
+  }
+  #aba-config details.conta-acordeao > summary.secao-titulo::-webkit-details-marker { display: none; }
+  #aba-config details.conta-acordeao > summary.secao-titulo::after {
+    content: "\203A"; flex: none; font-size: 22px; line-height: 1; opacity: .7; transition: transform .2s ease;
+  }
+  #aba-config details.conta-acordeao[open] > summary.secao-titulo::after { transform: rotate(90deg); }
+  #aba-config details.conta-acordeao[open] > summary.secao-titulo { margin-bottom: 12px; }
+  @media (prefers-reduced-motion: reduce) {
+    #aba-config details.conta-acordeao > summary.secao-titulo::after { transition: none; }
+  }
+</style>
 </head>
 <body>
 
@@ -4058,7 +4073,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
 
       <!-- Imagens da loja -->
       <section class="secao-admin">
-        <h2 class="secao-titulo">Imagens da loja</h2>
+        <details class="conta-acordeao"><summary class="secao-titulo">Imagens da loja</summary><div class="conta-corpo">
         <p class="secao-desc">A logo e o banner aparecem no topo do cardápio. O painel reduz a imagem sozinho antes de enviar (JPG, PNG ou WEBP, até 2 MB depois da redução).</p>
 
         <div class="bloco-upload">
@@ -4094,11 +4109,11 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
             <button type="button" id="btn-remover-banner" class="btn-remover hidden">Remover banner</button>
           </div>
         </div>
-      </section>
+      </div></details></section>
 
       <!-- Cores do cardápio -->
       <section class="secao-admin">
-        <h2 class="secao-titulo">Cores do cardápio</h2>
+        <details class="conta-acordeao"><summary class="secao-titulo">Cores do cardápio</summary><div class="conta-corpo">
         <p class="secao-desc">Escolha as cores que seus clientes vão ver ao pedir. O texto dos botões muda sozinho para branco ou escuro, o que ficar mais legível.</p>
 
         <div style="margin-bottom:14px">
@@ -4145,11 +4160,11 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
         </div>
 
         <button type="button" id="btn-salvar-cores" class="btn-destaque laranja" style="margin-top:14px">Salvar cores do cardápio</button>
-      </section>
+      </div></details></section>
 
       <!-- Segurança -->
       <section class="secao-admin">
-        <h2 class="secao-titulo">Segurança & Acesso</h2>
+        <details class="conta-acordeao"><summary class="secao-titulo">Segurança & Acesso</summary><div class="conta-corpo">
         <p class="secao-desc">Altere sua senha de acesso a este painel administrativo.</p>
         <form id="form-senha" style="display:flex; flex-direction:column; gap:10px;">
           <div>
@@ -4162,17 +4177,17 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
           </div>
           <button id="btn-alterar-senha" class="btn-destaque laranja">Alterar Senha</button>
         </form>
-      </section>
+      </div></details></section>
 
       <!-- Aparência e sessão -->
       <section class="secao-admin">
-        <h2 class="secao-titulo">Aparência e sessão</h2>
+        <details class="conta-acordeao"><summary class="secao-titulo">Aparência e sessão</summary><div class="conta-corpo">
         <p class="secao-desc">O modo escolhido fica salvo neste aparelho.</p>
         <div style="display:flex; flex-direction:column; gap:10px;">
           <button type="button" id="tema-btn-conta" data-tema-alternar class="btn-destaque">Mudar para o modo escuro</button>
           <button type="button" data-sair-conta class="btn-destaque" style="background:var(--vermelho-bg);color:var(--vermelho);border:1px solid var(--vermelho);">Sair da conta</button>
         </div>
-      </section>
+      </div></details></section>
     </div>
 
     </main>
