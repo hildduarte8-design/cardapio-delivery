@@ -328,3 +328,117 @@ body{background:#fff8f5}
 /* Esqueleto do topo com a mesma altura do topo carregado */
 #app-container #rest-nome:empty{display:flex;align-items:center;justify-content:center;height:30px}
 #app-container #rest-nome:empty::before{margin:0}
+
+
+/* ==========================================================================
+   MISSÃO 2 · RESPONSIVIDADE DESKTOP E TABLET
+   Apenas apresentação. Não altera HTML nem JavaScript.
+   ========================================================================== */
+
+/* Tablets */
+@media (min-width: 700px) {
+  #app-container .wrap {
+    width: calc(100% - 40px);
+    max-width: 920px;
+    box-sizing: border-box;
+  }
+
+  #app-container #conteudo {
+    box-sizing: border-box;
+  }
+
+  #app-container #lista-produtos {
+    column-count: 2;
+    column-gap: 16px;
+    column-fill: balance;
+  }
+
+  #app-container #lista-produtos .cat,
+  #app-container #lista-produtos .dest-lista {
+    column-span: all;
+  }
+
+  #app-container #lista-produtos .vs-card {
+    display: inline-flex;
+    width: 100%;
+    box-sizing: border-box;
+    break-inside: avoid;
+    vertical-align: top;
+  }
+
+  #app-container .vs-card .foto,
+  #app-container .vs-card .vs-foto {
+    width: 96px;
+    height: 96px;
+  }
+
+  #app-container .vs-info h4 {
+    font-size: 18px;
+    line-height: 24px;
+  }
+}
+
+/* Desktop */
+@media (min-width: 1100px) {
+  #app-container .wrap {
+    width: calc(100% - 64px);
+    max-width: 1280px;
+    box-sizing: border-box;
+  }
+
+  #app-container #conteudo {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(320px, .85fr);
+    column-gap: 28px;
+    align-items: start;
+    margin: 0 auto;
+  }
+
+  /* Vitrine à esquerda */
+  #app-container #lista-produtos {
+    grid-column: 1;
+    grid-row: 1 / span 5;
+    min-width: 0;
+  }
+
+  /* Checkout e carrinho à direita */
+  #app-container #conteudo > #secao-carrinho,
+  #app-container #conteudo > #sec-receber,
+  #app-container #conteudo > .bloco:not(#secao-carrinho) {
+    grid-column: 2;
+    min-width: 0;
+    margin-top: 0;
+    margin-bottom: 14px;
+  }
+
+  #app-container #conteudo > #secao-carrinho {
+    grid-row: auto;
+  }
+
+  /* Produtos com mais espaço */
+  #app-container #lista-produtos .vs-card {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  #app-container #lista-produtos .foto,
+  #app-container #lista-produtos .vs-foto {
+    width: 104px;
+    height: 104px;
+  }
+
+  #app-container #lista-produtos .cat {
+    font-size: 25px;
+    margin-top: 28px;
+  }
+
+  /* Busca alinhada à largura da página */
+  #app-container .vs-barra .wrap {
+    max-width: 1280px;
+  }
+
+  /* Barra de envio centralizada */
+  #app-container .carrinho-barra .wrap {
+    max-width: 1280px;
+  }
+}
