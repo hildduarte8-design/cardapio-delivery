@@ -772,3 +772,131 @@ body{background:#fff8f5}
     max-width: 640px;
   }
 }
+
+
+/* Correção de acabamento DESKTOP. Mobile permanece intocado. */
+@media (min-width: 1100px) {
+  /* Hero: banner como fundo visual e identidade sobreposta */
+  #app-container .vs-topo {
+    position: relative !important;
+    display: block !important;
+    height: 240px !important;
+    min-height: 240px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    border-radius: 16px !important;
+    background: transparent !important;
+    box-shadow: var(--vs-shadow) !important;
+  }
+  #app-container .vs-topo #area-banner {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    border-radius: 16px !important;
+    overflow: hidden !important;
+  }
+  #app-container .vs-topo #area-banner img,
+  #app-container .vs-topo #area-banner img.banner {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    border-radius: 16px !important;
+    object-fit: cover !important;
+  }
+  #app-container .vs-topo #area-banner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(to top, rgba(0,0,0,.76), rgba(0,0,0,.16) 62%, transparent);
+  }
+  #app-container .vs-topo .vs-loja {
+    position: absolute !important;
+    z-index: 2 !important;
+    right: 20px !important;
+    bottom: 18px !important;
+    left: 20px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-end !important;
+    gap: 14px !important;
+    color: #fff !important;
+    text-align: left !important;
+  }
+  #app-container .vs-topo .vs-loja h1,
+  #app-container .vs-topo .vs-loja p { color: #fff !important; text-align: left !important; }
+  #app-container .vs-topo .vs-logo {
+    flex: 0 0 64px !important;
+    width: 64px !important;
+    height: 64px !important;
+    border: 2px solid rgba(255,255,255,.9) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,.2) !important;
+  }
+
+  /* Área principal com respiro e coluna de checkout consistente */
+  #app-container #conteudo {
+    grid-template-columns: minmax(0, 1.7fr) minmax(360px, .9fr) !important;
+    column-gap: 28px !important;
+    align-items: start !important;
+  }
+  #app-container #lista-produtos {
+    grid-column: 1 !important;
+    grid-row: 1 / span 20 !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    min-width: 0 !important;
+  }
+  #app-container #conteudo > #secao-carrinho,
+  #app-container #conteudo > #sec-receber,
+  #app-container #conteudo > .bloco:not(#secao-carrinho) {
+    grid-column: 2 !important;
+    grid-row: auto !important;
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    margin: 0 0 14px !important;
+  }
+  #app-container #conteudo > #secao-carrinho.hidden { display: none !important; }
+
+  /* A barra fixa vira um resumo compacto alinhado à coluna direita */
+  #app-container .carrinho-barra {
+    right: max(32px, calc((100vw - 1280px) / 2)) !important;
+    bottom: 18px !important;
+    left: auto !important;
+    width: min(420px, calc((100vw - 96px) * .34)) !important;
+    padding: 10px 12px !important;
+    border: 1px solid var(--vs-line) !important;
+    border-radius: 16px !important;
+    background: rgba(255,248,245,.97) !important;
+    color: var(--vs-text) !important;
+    box-shadow: 0 8px 26px rgba(34,26,20,.16) !important;
+  }
+  #app-container .carrinho-barra .wrap {
+    display: flex !important;
+    width: 100% !important;
+    max-width: none !important;
+    padding: 0 !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+  #app-container .carrinho-barra .rot { color: var(--vs-muted) !important; }
+  #app-container .carrinho-barra .tot {
+    margin: 0 !important;
+    color: var(--vs-primary) !important;
+    font-size: 20px !important;
+  }
+  #app-container #btn-enviar {
+    width: 100% !important;
+    height: 44px !important;
+    border-radius: 11px !important;
+    font-size: 14px !important;
+  }
+}
