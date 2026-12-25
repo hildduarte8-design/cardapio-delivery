@@ -683,10 +683,9 @@ body{background:#fff8f5}
     top: 20px !important;
     align-self: start !important;
     min-width: 0 !important;
-    max-height: calc(100vh - 40px) !important;
-    overflow-y: auto !important;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
+    /* Sem rolagem interna: a página mantém uma única barra vertical */
+    max-height: none !important;
+    overflow: visible !important;
     padding: 0 4px 8px 0;
   }
 
