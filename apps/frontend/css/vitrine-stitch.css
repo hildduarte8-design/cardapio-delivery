@@ -756,3 +756,10 @@ body{background:#fff8f5}
     font-weight: 800;
   }
 }
+
+/* Mobile: mantém apenas o resumo inferior no fluxo da sacola. */
+@media (max-width: 1099px) {
+  #app-container #checkout-sidebar > #resumo-desktop {
+    display: none !important;
+  }
+}
