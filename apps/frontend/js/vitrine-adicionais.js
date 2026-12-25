@@ -423,13 +423,33 @@ $('btn-enviar').addEventListener('click', (e) => {
     '<div class="res-l tot"><span>Total</span><span id="res-total"></span></div>';
   $('conteudo').appendChild(res);
 
+  /* Cartão exclusivo do desktop, dentro da sidebar. O resumo original
+     permanece no fluxo mobile; ambos recebem os mesmos valores calculados. */
+  const resDesktop = document.createElement('section');
+  resDesktop.className = 'bloco';
+  resDesktop.id = 'resumo-desktop';
+  resDesktop.innerHTML = '<h2>Resumo dos valores</h2>' +
+    '<div class="res-l"><span>Subtotal dos produtos</span><strong id="res-desktop-sub"></strong></div>' +
+    '<div class="res-l"><span>Taxa de entrega</span><strong id="res-desktop-taxa"></strong></div>' +
+    '<div class="res-l tot"><span>Total do pedido</span><strong id="res-desktop-total"></strong></div>';
+  $('secao-carrinho').after(resDesktop);
+
   const totalGeral = () => calcularSubtotal() + (carrinho.length ? taxaAtual : 0);
 
   function atualizarResumo() {
-    $('res-sub').textContent = brl.format(calcularSubtotal());
-    const temGps = !!(window.freteGps && window.freteGps.payload().cliente_lat != null);
-    $('res-taxa').textContent = (!$('select-bairro').value && !temGps) ? 'Escolha o bairro' : (taxaAtual > 0 ? brl.format(taxaAtual) : 'Grátis');
-    $('res-total').textContent = brl.format(totalGeral());
+    const subtotal = brl.format(calcularSubtotal());
+    const taxa = (!$('select-bairro').value && !(window.freteGps && window.freteGps.payload().cliente_lat != null))
+      ? 'Escolha o bairro'
+      : (taxaAtual > 0 ? brl.format(taxaAtual) : 'Grátis');
+    const total = brl.format(totalGeral());
+
+    $('res-sub').textContent = subtotal;
+    $('res-taxa').textContent = taxa;
+    $('res-total').textContent = total;
+    $('res-desktop-sub').textContent = subtotal;
+    $('res-desktop-taxa').textContent = taxa;
+    $('res-desktop-total').textContent = total;
+    resDesktop.classList.toggle('hidden', carrinho.length === 0);
   }
 
   /* 5. Pagamento com "Trocar" */
