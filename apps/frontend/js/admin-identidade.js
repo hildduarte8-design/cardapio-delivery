@@ -536,9 +536,10 @@ async function salvarPrevisao() {
 function montarCartaoPrevisao() {
   if ($('cartao-previsao')) return;
 
+  const grupo = $('grupo-operacao');
   const cartaoPix = $('cartao-chave-pix');
   const botaoCores = $('btn-salvar-cores');
-  if (!cartaoPix || !botaoCores) return;
+  if (!grupo || !cartaoPix || !botaoCores) return;
 
   const classeCampo = ($('input-chave-pix') && $('input-chave-pix').className) || '';
   const linhaOpcao = 'display:flex;align-items:center;gap:10px;margin:10px 0 4px;cursor:pointer';
@@ -572,7 +573,7 @@ function montarCartaoPrevisao() {
     <button type="button" id="btn-salvar-previsao" class="${botaoCores.className}">Salvar previsão</button>`;
 
   tornarRecolhivel(cartao);
-  cartaoPix.after(cartao);
+  grupo.append(cartao);
   $('chk-previsao-ativa').addEventListener('change', mostrarDetalhesPrevisao);
   $('btn-salvar-previsao').addEventListener('click', salvarPrevisao);
   preencherPrevisao();
@@ -582,16 +583,10 @@ function montarCartaoPrevisao() {
 function montarCartaoChavePix() {
   if ($('cartao-chave-pix')) return;
 
+  const grupo = $('grupo-operacao');
   const botaoCores = $('btn-salvar-cores');
-  if (!botaoCores) return;
-
-  // Acha o bloco da aba Conta que contém as cores, para o novo cartão ter o mesmo visual
-  const aba = botaoCores.closest('[id^="aba-"]');
-  let bloco = botaoCores.parentElement;
-  if (aba) {
-    bloco = botaoCores;
-    while (bloco.parentElement && bloco.parentElement !== aba) bloco = bloco.parentElement;
-  }
+  const bloco = botaoCores?.closest('.secao-admin');
+  if (!grupo || !bloco) return;
 
   const cartao = document.createElement('div');
   cartao.id = 'cartao-chave-pix';
@@ -625,7 +620,7 @@ function montarCartaoChavePix() {
 
   cartao.append(rotulo, campo, dica, salvar);
   tornarRecolhivel(cartao);
-  bloco.before(cartao);
+  grupo.append(cartao);
   montarCartaoPrevisao();
   montarCartaoHorarios();
 
@@ -754,9 +749,10 @@ async function salvarHorarios() {
 function montarCartaoHorarios() {
   if ($('cartao-horarios')) return;
 
+  const grupo = $('grupo-operacao');
   const cartaoPix = $('cartao-chave-pix');
   const botaoCores = $('btn-salvar-cores');
-  if (!cartaoPix || !botaoCores) return;
+  if (!grupo || !cartaoPix || !botaoCores) return;
 
   const classeCampo = $('input-chave-pix')?.className || '';
   const cartao = document.createElement('div');
@@ -803,7 +799,7 @@ function montarCartaoHorarios() {
     </button>`;
 
   tornarRecolhivel(cartao);
-  cartaoPix.after(cartao);
+  grupo.insertBefore(cartao, $('cartao-previsao') || null);
 
   DIAS_HORARIOS.forEach(([dia]) => {
     $(`chk-horario-${dia}`).addEventListener(
@@ -875,8 +871,9 @@ async function salvarWhatsapp() {
 function montarCartaoWhatsapp() {
   if ($('cartao-whatsapp')) return;
 
+  const grupo = $('grupo-operacao');
   const cartaoPix = $('cartao-chave-pix');
-  if (!cartaoPix) return;
+  if (!grupo || !cartaoPix) return;
 
   const cartao = document.createElement('div');
   cartao.id = 'cartao-whatsapp';
@@ -911,7 +908,7 @@ function montarCartaoWhatsapp() {
 
   cartao.append(rotulo, campo, dica, salvar);
   tornarRecolhivel(cartao);
-  cartaoPix.before(cartao);
+  grupo.insertBefore(cartao, cartaoPix);
 
   preencherWhatsapp();
 }
