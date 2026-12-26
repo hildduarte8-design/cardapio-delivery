@@ -3773,6 +3773,16 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   @media (prefers-reduced-motion: reduce) {
     #aba-config details.conta-acordeao > summary.secao-titulo::after { transition: none; }
   }
+
+    /* ===== Agrupamento do submenu Conta ===== */
+    #aba-config .gestao-grupos { display:flex; flex-direction:column; gap:24px; }
+    #aba-config .gestao-grupo { display:flex; flex-direction:column; gap:10px; min-width:0; }
+    #aba-config .gestao-grupo__titulo {
+      margin:0 0 2px 4px; color:var(--suave); font-size:11px; font-weight:800;
+      letter-spacing:.09em; line-height:1.4; text-transform:uppercase;
+    }
+    #aba-config .gestao-grupo__lista { display:flex; flex-direction:column; gap:10px; min-width:0; }
+    #aba-config .gestao-grupo__lista > .secao-admin { margin-bottom:0 !important; }
 </style>
 </head>
 <body>
@@ -4071,6 +4081,16 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
     <div id="aba-config" class="hidden">
       <button type="button" data-aba="gestao" class="btn-voltar">‹ Gestão</button>
 
+      <div class="gestao-grupos">
+        <section class="gestao-grupo" aria-labelledby="grupo-operacao-titulo">
+          <h2 id="grupo-operacao-titulo" class="gestao-grupo__titulo">Operação da Loja</h2>
+          <div id="grupo-operacao" class="gestao-grupo__lista"></div>
+        </section>
+
+        <section class="gestao-grupo" aria-labelledby="grupo-marca-titulo">
+          <h2 id="grupo-marca-titulo" class="gestao-grupo__titulo">Cardápio &amp; Marca</h2>
+          <div class="gestao-grupo__lista">
+
       <!-- Imagens da loja -->
       <section class="secao-admin">
         <details class="conta-acordeao"><summary class="secao-titulo">Imagens da loja</summary><div class="conta-corpo">
@@ -4162,6 +4182,13 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
         <button type="button" id="btn-salvar-cores" class="btn-destaque laranja" style="margin-top:14px">Salvar cores do cardápio</button>
       </div></details></section>
 
+          </div>
+        </section>
+
+        <section class="gestao-grupo" aria-labelledby="grupo-conta-titulo">
+          <h2 id="grupo-conta-titulo" class="gestao-grupo__titulo">Conta &amp; Aparelho</h2>
+          <div id="grupo-conta" class="gestao-grupo__lista">
+
       <!-- Segurança -->
       <section class="secao-admin">
         <details class="conta-acordeao"><summary class="secao-titulo">Segurança & Acesso</summary><div class="conta-corpo">
@@ -4188,6 +4215,9 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
           <button type="button" data-sair-conta class="btn-destaque" style="background:var(--vermelho-bg);color:var(--vermelho);border:1px solid var(--vermelho);">Sair da conta</button>
         </div>
       </div></details></section>
+          </div>
+        </section>
+      </div>
     </div>
 
     </main>
