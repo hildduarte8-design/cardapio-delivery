@@ -139,8 +139,9 @@ export async function atualizarAvisos() {
 export function montarCartaoAvisos() {
   if ($('cartao-avisos')) return;
 
+  const grupo = $('grupo-conta');
   const referencia = $('cartao-whatsapp') || $('cartao-chave-pix');
-  if (!referencia) return;
+  if (!grupo || !referencia) return;
 
   const cartao = document.createElement('div');
   cartao.id = 'cartao-avisos';
@@ -171,7 +172,7 @@ export function montarCartaoAvisos() {
 
   cartao.append(rotulo, status, botao, dica);
   tornarRecolhivel(cartao);
-  referencia.before(cartao);
+  grupo.prepend(cartao);
 
   atualizarAvisos();
 }
