@@ -9,6 +9,9 @@ function lerTema() {
 function rotulo(t) {
   const b = document.getElementById('tema-btn-conta');
   if (b) b.textContent = t === 'dark' ? '☀️ Mudar para o modo claro' : '🌙 Mudar para o modo escuro';
+  document.querySelectorAll('.sidebar-theme').forEach((botao) => {
+    botao.textContent = t === 'dark' ? '☀️ Modo claro' : '🌙 Modo escuro';
+  });
 }
 
 function aplicar(t, salvar) {
@@ -23,7 +26,6 @@ function injetarCss() {
   const s = document.createElement('style');
   s.id = 'avatar-conta-css';
   s.textContent =
-    '#tela-admin #btn-sair { display:none !important; }' +
     '.admin-header #sino-btn { margin-left:auto; }' +
     '#conta-avatar { flex:none; width:44px; height:44px; padding:0; overflow:hidden; display:flex; align-items:center; justify-content:center;' +
     ' border-radius:50%; border:2px solid rgba(201,162,75,.7); background:rgba(127,127,127,.15); color:inherit; font:800 18px/1 Fraunces, Georgia, serif; cursor:pointer; }';
