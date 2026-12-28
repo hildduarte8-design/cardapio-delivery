@@ -57,8 +57,37 @@ function mostrarAba(nome) {
 }
 
 function configurarNavegacao() {
-  // Escuta o painel inteiro: vale para a barra, para os atalhos da Gestão e para o "‹ Gestão"
+  // Atalhos diretos para os ajustes dentro da aba Conta.
   $('tela-admin').addEventListener('click', (evento) => {
+    const atalho = evento.target.closest('[data-conta-atalho]');
+    if (atalho) {
+      const destinos = {
+        horarios: 'cartao-horarios',
+        previsao: 'cartao-previsao',
+        pix: 'cartao-chave-pix',
+        whatsapp: 'cartao-whatsapp',
+        imagens: 'atalho-imagens',
+        cores: 'atalho-cores',
+        seguranca: 'atalho-seguranca',
+        avisos: 'cartao-avisos',
+        aparencia: 'atalho-aparencia'
+      };
+      mostrarAba('config');
+      document.querySelectorAll('#atalhos-gestao [data-conta-atalho]').forEach((item) => {
+        const ativo = item === atalho;
+        item.classList.toggle('ativa', ativo);
+        if (ativo) item.setAttribute('aria-current', 'location');
+        else item.removeAttribute('aria-current');
+      });
+      const destino = document.getElementById(destinos[atalho.dataset.contaAtalho]);
+      const acordeao = destino?.querySelector('details.conta-acordeao');
+      if (acordeao) acordeao.open = true;
+      if (destino) {
+        requestAnimationFrame(() => destino.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+      }
+      return;
+    }
+
     const botao = evento.target.closest('[data-aba]');
     if (!botao) return;
 
