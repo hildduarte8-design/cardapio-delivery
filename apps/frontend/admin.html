@@ -3811,6 +3811,134 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
  #tela-admin .conteudo-admin { max-width:none; padding:32px clamp(28px,3vw,52px) 52px; }
 }
 @media (max-width:1023px) { #tela-admin .sidebar-sec-label,#tela-admin .sidebar-gestao,#tela-admin .sidebar-footer { display:none !important; } }
+
+/* Ajuste fino da sidebar para aproximar a referência Stitch */
+@media (min-width: 1024px) {
+  #tela-admin.shell { grid-template-columns: 190px minmax(0,1fr); }
+  #tela-admin .lateral {
+    padding: 16px 12px 0;
+    gap: 12px;
+    background: #fff;
+    border-right: 1px solid #eee6e1;
+  }
+  #tela-admin .admin-header {
+    padding: 7px 9px 16px;
+    border: 0;
+  }
+  #tela-admin .admin-rest-nome {
+    font: 700 17px/1.25 Fraunces,Georgia,serif;
+    color: #382b25;
+  }
+  #tela-admin .admin-rest-link { font-size: 11px; color: #9f7969; }
+  #tela-admin .sidebar-sec-label { display:none; }
+  #tela-admin .nav-abas { gap: 3px; }
+  #tela-admin .nav-tab {
+    min-height: 37px;
+    padding: 8px 10px;
+    gap: 9px;
+    border-radius: 9px;
+    font-size: 12px;
+    color: #554943;
+  }
+  #tela-admin .nav-tab .nav-ico { width: 15px; height: 15px; flex-basis: 15px; }
+  #tela-admin .nav-tab.ativa {
+    color: #a74624;
+    background: #fbe9e2;
+    box-shadow: none;
+  }
+  #tela-admin .sidebar-gestao {
+    width:100%;
+    padding:0;
+    border:0;
+    border-radius:0;
+    background:transparent;
+  }
+  #tela-admin .sidebar-gestao summary {
+    display:none;
+  }
+  #tela-admin .sidebar-subnav {
+    position:relative;
+    gap:0;
+    margin:0 0 0 13px;
+    padding:0 0 0 12px;
+    border-left:1px solid #e9dfd9;
+  }
+  #tela-admin .sidebar-subnav button {
+    padding:6px 4px;
+    border-radius:5px;
+    color:#665a54;
+    font-size:10.5px;
+    line-height:1.35;
+    text-align:left;
+  }
+  #tela-admin .sidebar-subnav button:hover,
+  #tela-admin .sidebar-subnav button.ativa {
+    color:#a74624;
+    background:#fff3ee;
+  }
+  #tela-admin .sidebar-footer {
+    margin-top:4px;
+    padding-top:12px;
+    gap:5px;
+    border-top:1px solid #eee6e1;
+  }
+  #tela-admin .sidebar-theme,
+  #tela-admin .btn-sair {
+    min-height:34px;
+    padding:7px 9px;
+    border:0;
+    background:transparent;
+    font-size:11px;
+    font-weight:600;
+  }
+  #tela-admin .sidebar-theme { color:#655951; }
+  #tela-admin .btn-sair { color:#b7443d; }
+  #tela-admin .sidebar-profile {
+    display:flex;
+    align-items:center;
+    gap:9px;
+    min-height:53px;
+    margin: auto -12px 0;
+    padding:10px 12px;
+    border-top:1px solid #eee6e1;
+    background:#fff;
+  }
+  #tela-admin .sidebar-profile-avatar {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:28px;
+    height:28px;
+    flex:0 0 28px;
+    border-radius:50%;
+    background:#c65a35;
+    color:#fff;
+    font:700 13px Fraunces,Georgia,serif;
+  }
+  #tela-admin .sidebar-profile-info { display:flex; min-width:0; flex-direction:column; gap:1px; }
+  #tela-admin .sidebar-profile-info strong {
+    overflow:hidden;
+    color:#382b25;
+    font-size:10.5px;
+    font-weight:800;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  #tela-admin .sidebar-profile-info small { color:#9a8b83; font-size:9px; }
+  #tela-admin #conta-avatar { display:none !important; }
+  #tela-admin .conteudo-admin {
+    max-width:none;
+    padding:26px 30px 42px;
+    background:#fffaf7;
+  }
+}
+@media (max-width:1023px) {
+  #tela-admin .sidebar-sec-label,
+  #tela-admin .sidebar-gestao,
+  #tela-admin .sidebar-footer,
+  #tela-admin .sidebar-profile { display:none !important; }
+}
+
 </style>
 </head>
 <body>
@@ -3880,20 +4008,34 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
         <button data-aba="gestao" class="nav-tab"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5L4.5 4h15L21 9.5"/><path d="M3 9.5a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/><path d="M10 20v-5h4v5"/></svg><span class="nav-rot">Gestão</span></button>
       </nav>
 
-      <div class="sidebar-sec-label">ATALHOS DE GESTÃO</div>
+      <div class="sidebar-sec-label">NAVEGAÇÃO</div>
       <details id="atalhos-gestao" class="sidebar-gestao" open>
         <summary>Gestão</summary>
-        <nav class="sidebar-subnav" aria-label="Atalhos de gestão">
-          <button type="button" data-aba="custos">Financeiro</button>
-          <button type="button" data-aba="entrega">Entrega</button>
-          <button type="button" data-aba="config">Conta</button>
+        <nav class="sidebar-subnav" aria-label="Configurações da loja">
+          <button type="button" data-conta-atalho="horarios">Horário de funcionamento</button>
+          <button type="button" data-conta-atalho="previsao">Previsão de tempo</button>
+          <button type="button" data-conta-atalho="pix">Chave Pix da loja</button>
+          <button type="button" data-conta-atalho="whatsapp">WhatsApp da loja</button>
+          <button type="button" data-conta-atalho="imagens">Imagens da loja</button>
+          <button type="button" data-conta-atalho="cores">Cores do cardápio</button>
+          <button type="button" data-conta-atalho="seguranca">Segurança &amp; Acesso</button>
+          <button type="button" data-conta-atalho="avisos">Avisos de pedido novo neste aparelho</button>
+          <button type="button" data-conta-atalho="aparencia">Aparência e sessão</button>
         </nav>
       </details>
 
       <div class="sidebar-footer">
-        <button type="button" class="sidebar-theme" data-tema-alternar>🌙 Modo escuro</button>
+        <button type="button" class="sidebar-theme" data-tema-alternar>🌙 Modo Escuro</button>
         <button id="btn-sair" class="btn-sair">Sair</button>
       </div>
+      <div class="sidebar-profile">
+        <span class="sidebar-profile-avatar" id="sidebar-rest-avatar">P</span>
+        <span class="sidebar-profile-info">
+          <strong id="sidebar-rest-nome">Minha loja</strong>
+          <small>Admin</small>
+        </span>
+      </div>
+
     </aside>
 
     <main class="conteudo-admin">
