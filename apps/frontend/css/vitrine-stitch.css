@@ -444,6 +444,40 @@ body{background:#fff8f5}
 }
 
 
+/* Desktop: grade real de produtos, sem alterar tablet ou mobile */
+@media (min-width: 1100px) {
+  #app-container #lista-produtos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-count: initial;
+    column-gap: 16px;
+    column-fill: initial;
+    row-gap: 14px;
+    align-items: start;
+  }
+
+  /* Cabeçalhos e blocos que precisam ocupar a largura da vitrine */
+  #app-container #lista-produtos > .cat,
+  #app-container #lista-produtos > .dest-lista,
+  #app-container #lista-produtos > .estado,
+  #app-container #lista-produtos > .vazio {
+    grid-column: 1 / -1;
+  }
+
+  /* Cada produto ocupa uma célula da grade */
+  #app-container #lista-produtos > .vs-card {
+    display: flex;
+    grid-column: auto;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    box-sizing: border-box;
+    break-inside: auto;
+    vertical-align: initial;
+  }
+}
+
+
 /* Desktop: mantém produtos e checkout visíveis lado a lado */
 @media (min-width: 1100px) {
   body:not(.sacola) #app-container #conteudo > .bloco:not(.hidden) {
