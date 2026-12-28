@@ -3939,6 +3939,67 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   #tela-admin .sidebar-profile { display:none !important; }
 }
 
+
+/* Acabamento do painel principal, seguindo a referência Stitch */
+@media (min-width:1024px) {
+  #tela-admin .conteudo-admin { background:#fffaf7; }
+  #painel-conteudo.dash { max-width:1000px; color:#382b25; }
+  #painel-conteudo .dash-topo { align-items:flex-start; margin-bottom:14px; }
+  #painel-conteudo .dash-topo h2 {
+    color:#382b25; font:700 27px/1.15 Fraunces,Georgia,serif;
+    letter-spacing:-.35px;
+  }
+  #painel-conteudo .dash-d { margin-top:5px; color:#8d7c73; font-size:12px; }
+  #painel-conteudo .dash-topo > button { display:none; }
+  #painel-conteudo .dash-periodos {
+    justify-content:flex-end; gap:4px; margin-top:-48px; margin-bottom:22px;
+    min-height:34px; padding:3px; width:max-content; margin-left:auto;
+    border:1px solid #eadfd9; border-radius:10px; background:#fff;
+  }
+  #painel-conteudo .dash-periodos .dash-btn {
+    min-height:26px; padding:4px 12px; border:0; border-radius:7px;
+    background:transparent; color:#79685f; font-size:11px; font-weight:700;
+  }
+  #painel-conteudo .dash-periodos .dash-btn[aria-pressed="true"] {
+    background:#fbe7de; color:#a74624;
+  }
+  #painel-conteudo .dash-grade {
+    grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:0 0 22px;
+  }
+  #painel-conteudo .dash-k {
+    min-height:88px; padding:14px 15px; gap:6px;
+    border:1px solid #e9dfda; border-radius:13px; background:#fff;
+    box-shadow:0 2px 5px rgba(63,38,25,.035);
+  }
+  #painel-conteudo .dash-l { color:#8a7a72; font-size:10px; font-weight:600; }
+  #painel-conteudo .dash-n {
+    color:#382b25; font:700 21px/1.15 Fraunces,Georgia,serif;
+    overflow-wrap:anywhere;
+  }
+  #painel-conteudo .dash-bloco {
+    padding:18px; margin-bottom:14px; border:1px solid #e9dfda;
+    border-radius:14px; background:#fff;
+    box-shadow:0 2px 5px rgba(63,38,25,.035);
+  }
+  #painel-conteudo .dash-bloco h3 {
+    margin-bottom:12px; color:#382b25;
+    font:700 16px/1.25 Fraunces,Georgia,serif;
+  }
+  #painel-conteudo .dash-barras { height:155px; gap:9px; }
+  #painel-conteudo .dash-area { align-items:flex-end; }
+  #painel-conteudo .dash-barra {
+    background:#f4d9ce; border-radius:6px 6px 0 0;
+  }
+  #painel-conteudo .dash-col:nth-child(5) .dash-barra { background:#c65a35; }
+  #painel-conteudo .dash-col:nth-child(6) .dash-barra { background:#d47b5c; }
+  #painel-conteudo .dash-col span { color:#8b7c74; font-size:10px; }
+  #painel-conteudo .dash-lista li {
+    padding:12px 2px; border-color:#eee7e3; color:#4b3d36; font-size:12px;
+  }
+  #painel-conteudo .dash-lista strong { color:#382b25; }
+  #painel-conteudo .dash-btn { border-color:#eadfd9; color:#806e65; }
+}
+
 </style>
 </head>
 <body>
