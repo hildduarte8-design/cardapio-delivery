@@ -263,7 +263,7 @@ function renderPainel() {
 
   $('painel-conteudo').innerHTML = `
     <div class="dash-topo">
-      <div><h2>Painel</h2><span class="dash-d">${esc(hoje)}</span></div>
+      <div><h2>Painel de Vendas</h2><span class="dash-d">Acompanhe o desempenho da sua loja · ${esc(hoje)}</span></div>
       <button type="button" class="dash-btn" data-atualizar>Atualizar</button>
     </div>
     <div class="dash-periodos">${periodos}</div>
