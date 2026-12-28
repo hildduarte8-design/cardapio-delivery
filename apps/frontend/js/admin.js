@@ -40,6 +40,11 @@ function mostrarAba(nome) {
     else botao.removeAttribute('aria-current');
   });
 
+  document.querySelectorAll('#atalhos-gestao [data-conta-atalho]').forEach((botao) => {
+    botao.classList.remove('ativa');
+    botao.removeAttribute('aria-current');
+  });
+
   document.querySelectorAll('#atalhos-gestao [data-aba]').forEach((botao) => {
     const ativo = botao.dataset.aba === nome;
     botao.classList.toggle('ativa', ativo);
