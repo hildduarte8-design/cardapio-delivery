@@ -3783,6 +3783,34 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
     }
     #aba-config .gestao-grupo__lista { display:flex; flex-direction:column; gap:10px; min-width:0; }
     #aba-config .gestao-grupo__lista > .secao-admin { margin-bottom:0 !important; }
+/* Sidebar desktop inspirada no Stitch */
+@media (min-width: 1024px) {
+ #tela-admin.shell { grid-template-columns: 264px minmax(0,1fr); }
+ #tela-admin .lateral { position:sticky; height:100vh; min-height:680px; padding:28px 18px 20px; gap:18px; background:#fff8f5; border-right:1px solid #ead8cf; }
+ #tela-admin .admin-header { padding:8px 10px 20px; border-bottom:1px solid #ead8cf; }
+ #tela-admin .admin-rest-nome { font-family:Fraunces,Georgia,serif; font-size:22px; line-height:1.2; color:#9f3c16; }
+ #tela-admin .admin-rest-link { display:inline-flex; margin-top:7px; font-size:12px; text-decoration:none; }
+ #tela-admin .sidebar-sec-label { padding:2px 11px 0; color:#a18b80; font-size:10px; font-weight:800; letter-spacing:1.1px; }
+ #tela-admin .nav-abas { display:flex; flex-direction:column; gap:5px; width:100%; }
+ #tela-admin .nav-tab { justify-content:flex-start; gap:12px; min-height:44px; padding:10px 12px; border-radius:11px; color:#654e44; font-weight:650; transition:background .18s ease,color .18s ease; }
+ #tela-admin .nav-tab .nav-ico { width:19px; height:19px; flex:0 0 19px; stroke:currentColor; }
+ #tela-admin .nav-tab:hover { background:#f5e8e1; color:#8d3515; }
+ #tela-admin .nav-tab.ativa { background:#fbe2d8; color:#963b18; box-shadow:inset 3px 0 0 #b94f2a; }
+ #tela-admin .sidebar-gestao { width:100%; padding:5px 8px 8px; border:1px solid #ead8cf; border-radius:12px; background:rgba(255,255,255,.55); }
+ #tela-admin .sidebar-gestao summary { position:relative; padding:7px 5px 7px 27px; color:#654e44; font-size:12px; font-weight:800; letter-spacing:.4px; cursor:pointer; list-style:none; }
+ #tela-admin .sidebar-gestao summary::-webkit-details-marker { display:none; }
+ #tela-admin .sidebar-gestao summary:before { content:'⌄'; position:absolute; left:7px; top:4px; color:#a34a28; font-size:17px; }
+ #tela-admin .sidebar-gestao:not([open]) summary:before { content:'›'; left:9px; }
+ #tela-admin .sidebar-subnav { display:flex; flex-direction:column; gap:3px; padding:3px 0 0 17px; }
+ #tela-admin .sidebar-subnav button { width:100%; padding:8px 10px; border:0; border-radius:8px; background:transparent; color:#80695e; text-align:left; font-size:13px; cursor:pointer; }
+ #tela-admin .sidebar-subnav button:hover,#tela-admin .sidebar-subnav button.ativa { background:#f8e9e2; color:#963b18; }
+ #tela-admin .sidebar-footer { display:flex; flex-direction:column; gap:8px; margin-top:auto; padding-top:16px; border-top:1px solid #ead8cf; }
+ #tela-admin .sidebar-theme,#tela-admin .btn-sair { display:flex !important; align-items:center; width:100%; min-height:42px; margin:0; padding:10px 12px; border-radius:10px; font-size:13px; font-weight:700; cursor:pointer; }
+ #tela-admin .sidebar-theme { border:1px solid #ead8cf; background:#fff; color:#654e44; text-align:left; }
+ #tela-admin .btn-sair { align-self:stretch; justify-content:flex-start; background:#fff; color:#963b18; border:1px solid #ead8cf; }
+ #tela-admin .conteudo-admin { max-width:none; padding:32px clamp(28px,3vw,52px) 52px; }
+}
+@media (max-width:1023px) { #tela-admin .sidebar-sec-label,#tela-admin .sidebar-gestao,#tela-admin .sidebar-footer { display:none !important; } }
 </style>
 </head>
 <body>
@@ -3852,7 +3880,20 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
         <button data-aba="gestao" class="nav-tab"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5L4.5 4h15L21 9.5"/><path d="M3 9.5a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/><path d="M10 20v-5h4v5"/></svg><span class="nav-rot">Gestão</span></button>
       </nav>
 
-      <button id="btn-sair" class="btn-sair">Sair</button>
+      <div class="sidebar-sec-label">ATALHOS DE GESTÃO</div>
+      <details id="atalhos-gestao" class="sidebar-gestao" open>
+        <summary>Gestão</summary>
+        <nav class="sidebar-subnav" aria-label="Atalhos de gestão">
+          <button type="button" data-aba="custos">Financeiro</button>
+          <button type="button" data-aba="entrega">Entrega</button>
+          <button type="button" data-aba="config">Conta</button>
+        </nav>
+      </details>
+
+      <div class="sidebar-footer">
+        <button type="button" class="sidebar-theme" data-tema-alternar>🌙 Modo escuro</button>
+        <button id="btn-sair" class="btn-sair">Sair</button>
+      </div>
     </aside>
 
     <main class="conteudo-admin">
