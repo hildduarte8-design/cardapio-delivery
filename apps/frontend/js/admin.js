@@ -40,6 +40,15 @@ function mostrarAba(nome) {
     else botao.removeAttribute('aria-current');
   });
 
+  document.querySelectorAll('#atalhos-gestao [data-aba]').forEach((botao) => {
+    const ativo = botao.dataset.aba === nome;
+    botao.classList.toggle('ativa', ativo);
+    if (ativo) botao.setAttribute('aria-current', 'page');
+    else botao.removeAttribute('aria-current');
+  });
+  const atalhosGestao = document.getElementById('atalhos-gestao');
+  if (atalhosGestao && TELAS_DA_GESTAO.includes(nome)) atalhosGestao.open = true;
+
   // O painel só busca números enquanto está aberto
   if (nome === 'painel') abrirAbaPainel();
   else fecharAbaPainel();
