@@ -3812,131 +3812,172 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
 }
 @media (max-width:1023px) { #tela-admin .sidebar-sec-label,#tela-admin .sidebar-gestao,#tela-admin .sidebar-footer { display:none !important; } }
 
-/* Ajuste fino da sidebar para aproximar a referência Stitch */
+/* Sidebar desktop: composição alinhada à referência Stitch */
 @media (min-width: 1024px) {
-  #tela-admin.shell { grid-template-columns: 190px minmax(0,1fr); }
+  #tela-admin.shell {
+    grid-template-columns: 264px minmax(0, 1fr);
+  }
   #tela-admin .lateral {
-    padding: 16px 12px 0;
+    position: sticky;
+    height: 100vh;
+    min-height: 680px;
+    padding: 16px 18px 0;
     gap: 12px;
     background: #fff;
     border-right: 1px solid #eee6e1;
   }
+  /* A identificação da loja fica no rodapé, como na referência. */
   #tela-admin .admin-header {
-    padding: 7px 9px 16px;
-    border: 0;
+    display: none;
   }
-  #tela-admin .admin-rest-nome {
-    font: 700 17px/1.25 Fraunces,Georgia,serif;
-    color: #382b25;
+  #tela-admin .sidebar-sec-label {
+    display: none;
   }
-  #tela-admin .admin-rest-link { font-size: 11px; color: #9f7969; }
-  #tela-admin .sidebar-sec-label { display:none; }
-  #tela-admin .nav-abas { gap: 3px; }
+  #tela-admin .nav-abas {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    width: 100%;
+  }
   #tela-admin .nav-tab {
-    min-height: 37px;
-    padding: 8px 10px;
-    gap: 9px;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 44px;
+    padding: 10px 12px;
     border-radius: 9px;
-    font-size: 12px;
     color: #554943;
+    font-size: 13px;
   }
-  #tela-admin .nav-tab .nav-ico { width: 15px; height: 15px; flex-basis: 15px; }
+  #tela-admin .nav-tab .nav-ico {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 17px;
+  }
   #tela-admin .nav-tab.ativa {
     color: #a74624;
     background: #fbe9e2;
     box-shadow: none;
   }
   #tela-admin .sidebar-gestao {
-    width:100%;
-    padding:0;
-    border:0;
-    border-radius:0;
-    background:transparent;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
   }
   #tela-admin .sidebar-gestao summary {
-    display:none;
+    display: none;
   }
   #tela-admin .sidebar-subnav {
-    position:relative;
-    gap:0;
-    margin:0 0 0 13px;
-    padding:0 0 0 12px;
-    border-left:1px solid #e9dfd9;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 0 0 0 13px;
+    padding: 0 0 0 12px;
+    border-left: 1px solid #e9dfd9;
   }
   #tela-admin .sidebar-subnav button {
-    padding:6px 4px;
-    border-radius:5px;
-    color:#665a54;
-    font-size:10.5px;
-    line-height:1.35;
-    text-align:left;
+    width: 100%;
+    padding: 7px 8px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #665a54;
+    font-size: 13px;
+    line-height: 1.35;
+    text-align: left;
+    cursor: pointer;
   }
   #tela-admin .sidebar-subnav button:hover,
   #tela-admin .sidebar-subnav button.ativa {
-    color:#a74624;
-    background:#fff3ee;
+    color: #a74624;
+    background: #fff3ee;
   }
   #tela-admin .sidebar-footer {
-    margin-top:4px;
-    padding-top:12px;
-    gap:5px;
-    border-top:1px solid #eee6e1;
+    display: flex;
+    flex-direction: column;
+    margin-top: auto;
+    padding-top: 12px;
+    gap: 5px;
+    border-top: 1px solid #eee6e1;
   }
   #tela-admin .sidebar-theme,
   #tela-admin .btn-sair {
-    min-height:34px;
-    padding:7px 9px;
-    border:0;
-    background:transparent;
-    font-size:11px;
-    font-weight:600;
+    display: flex !important;
+    align-items: center;
+    width: 100%;
+    min-height: 38px;
+    margin: 0;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
   }
-  #tela-admin .sidebar-theme { color:#655951; }
-  #tela-admin .btn-sair { color:#b7443d; }
+  #tela-admin .sidebar-theme { color: #655951; }
+  #tela-admin .btn-sair {
+    align-self: stretch;
+    justify-content: flex-start;
+    color: #b7443d;
+  }
   #tela-admin .sidebar-profile {
-    display:flex;
-    align-items:center;
-    gap:9px;
-    min-height:53px;
-    margin: auto -12px 0;
-    padding:10px 12px;
-    border-top:1px solid #eee6e1;
-    background:#fff;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 53px;
+    margin: auto -18px 0;
+    padding: 10px 18px;
+    border-top: 1px solid #eee6e1;
+    background: #fff;
   }
   #tela-admin .sidebar-profile-avatar {
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    width:28px;
-    height:28px;
-    flex:0 0 28px;
-    border-radius:50%;
-    background:#c65a35;
-    color:#fff;
-    font:700 13px Fraunces,Georgia,serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    border-radius: 50%;
+    background: #c65a35;
+    color: #fff;
+    font: 700 14px Fraunces, Georgia, serif;
   }
-  #tela-admin .sidebar-profile-info { display:flex; min-width:0; flex-direction:column; gap:1px; }
+  #tela-admin .sidebar-profile-info {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 1px;
+  }
   #tela-admin .sidebar-profile-info strong {
-    overflow:hidden;
-    color:#382b25;
-    font-size:10.5px;
-    font-weight:800;
-    text-overflow:ellipsis;
-    white-space:nowrap;
+    overflow: hidden;
+    color: #382b25;
+    font-size: 12px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
-  #tela-admin .sidebar-profile-info small { color:#9a8b83; font-size:9px; }
-  #tela-admin #conta-avatar { display:none !important; }
+  #tela-admin .sidebar-profile-info small {
+    color: #9a8b83;
+    font-size: 11px;
+  }
+  #tela-admin #conta-avatar { display: none !important; }
   #tela-admin .conteudo-admin {
-    max-width:none;
-    padding:26px 30px 42px;
-    background:#fffaf7;
+    max-width: none;
+    padding: 26px 30px 42px;
+    background: #fffaf7;
   }
 }
-@media (max-width:1023px) {
+@media (max-width: 1023px) {
   #tela-admin .sidebar-sec-label,
   #tela-admin .sidebar-gestao,
   #tela-admin .sidebar-footer,
-  #tela-admin .sidebar-profile { display:none !important; }
+  #tela-admin .sidebar-profile {
+    display: none !important;
+  }
 }
 
 
