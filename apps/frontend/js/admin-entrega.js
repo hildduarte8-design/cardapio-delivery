@@ -78,6 +78,8 @@ async function salvarRestaurante() {
   if (resultado) {
     state.rest = resultado;
     $('rest-nome').innerText = state.rest.nome;
+    $('sidebar-rest-nome').innerText = state.rest.nome;
+    $('sidebar-rest-avatar').innerText = (state.rest.nome || 'L').trim().charAt(0).toUpperCase();
   }
 }
 

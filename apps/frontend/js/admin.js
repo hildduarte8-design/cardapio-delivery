@@ -140,6 +140,8 @@ async function iniciarPainel() {
     esconderSemAcesso();
 
     $('rest-nome').innerText = state.rest.nome;
+    $('sidebar-rest-nome').innerText = state.rest.nome;
+    $('sidebar-rest-avatar').innerText = (state.rest.nome || 'L').trim().charAt(0).toUpperCase();
     const linkCardapio = `index.html?r=${encodeURIComponent(state.rest.slug)}`;
     const elLink = $('rest-link');
     elLink.href = linkCardapio;
