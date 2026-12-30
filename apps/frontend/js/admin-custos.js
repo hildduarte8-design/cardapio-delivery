@@ -125,7 +125,7 @@ function montarEstrutura() {
   if (!raiz) return;
 
   raiz.innerHTML = `
-    <div class="dash-topo">
+    <div class="dash-topo" id="financeiro-vendas">
       <div>
         <h2>Financeiro</h2>
         <span class="dash-d">Vendas, despesas e resultado do mês</span>

@@ -39,6 +39,17 @@
       --roxo-bg: rgba(167, 139, 250, 0.15);
       --amarelo: #FBBF24;
       --amarelo-bg: rgba(251, 191, 36, 0.15);
+
+      /* Escala visual padrao (padronizacao 2026-12-30) */
+      --fonte-mini: 11px;
+      --fonte-pequena: 12px;
+      --fonte-base: 13px;
+      --fonte-media: 14px;
+      --fonte-grande: 16px;
+      --fonte-titulo: 20px;
+      --raio-pequeno: 8px;
+      --raio-medio: 12px;
+      --raio-grande: 16px;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -68,7 +79,7 @@
       padding: 32px 24px;
       background: var(--card);
       border: 1px solid var(--borda);
-      border-radius: 20px;
+      border-radius: 16px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
     }
     .login-topo { text-align: center; margin-bottom: 24px; }
@@ -368,7 +379,7 @@
       margin: 10px 0;
     }
     .item-linha {
-      font-size: 13.5px;
+      font-size: 14px;
       color: var(--texto);
       padding: 3px 0;
       display: flex;
@@ -390,7 +401,7 @@
     .card-endereco {
       display: flex;
       gap: 8px;
-      font-size: 12.5px;
+      font-size: 13px;
       color: var(--suave);
       margin: 8px 0;
       line-height: 1.35;
@@ -493,16 +504,16 @@
     .dash-mes .dash-btn { min-width: 44px; padding: 0; }
     .dash-mes-rotulo { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--borda-suave); background: var(--card); color: var(--dourado); font-size: 14px; font-weight: 800; cursor: pointer; }
     .dash-mes-rotulo input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-    .btn-pdf { width: 100%; height: 44px; margin-bottom: 12px; border-radius: 10px; border: 1px solid var(--dourado); background: transparent; color: var(--dourado); font-size: 13.5px; font-weight: 800; }
+    .btn-pdf { width: 100%; height: 44px; margin-bottom: 12px; border-radius: 10px; border: 1px solid var(--dourado); background: transparent; color: var(--dourado); font-size: 14px; font-weight: 800; }
     .btn-pdf:hover { background: rgba(201, 162, 75, 0.1); }
     .btn-pdf:disabled { opacity: .6; cursor: not-allowed; }
     .dash-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-    .dash-k { display: flex; flex-direction: column; gap: 2px; text-align: left; background: var(--card); border: 1px solid var(--borda); border-radius: 14px; padding: 14px; color: inherit; min-height: 44px; }
+    .dash-k { display: flex; flex-direction: column; gap: 2px; text-align: left; background: var(--card); border: 1px solid var(--borda); border-radius: 12px; padding: 14px; color: inherit; min-height: 44px; }
     button.dash-k:hover { background: var(--card-hover); }
     .dash-alerta { border-color: var(--vermelho); }
     .dash-l { font-size: 12px; color: var(--suave); }
     .dash-n { font-size: 24px; font-weight: 800; line-height: 1.15; word-break: break-word; }
-    .dash-bloco { background: var(--card); border: 1px solid var(--borda); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+    .dash-bloco { background: var(--card); border: 1px solid var(--borda); border-radius: 12px; padding: 14px; margin-bottom: 10px; }
     .dash-barras { display: flex; gap: 6px; height: 150px; }
     .dash-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
     .dash-area { flex: 1; width: 100%; display: flex; align-items: flex-end; }
@@ -542,7 +553,7 @@
       background: var(--verde);
       color: #0C1E14;
       font-weight: 800;
-      font-size: 13.5px;
+      font-size: 14px;
       border-radius: 10px;
       margin-top: 8px;
     }
@@ -568,7 +579,7 @@
       background: #0E0F12;
       border: 1px solid var(--dourado);
       color: var(--texto);
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 600;
       padding: 10px 20px;
       border-radius: 999px;
@@ -646,7 +657,7 @@
 
     /* ===== Aba Clientes (vitrine) e 6 abas no celular ===== */
     .tag-breve { padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; background: var(--amarelo-bg); color: var(--amarelo); border: 1px solid rgba(251, 191, 36, 0.3); }
-    .lista-futuro { list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 13.5px; line-height: 1.45; color: var(--suave); }
+    .lista-futuro { list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 1.45; color: var(--suave); }
     .lista-futuro li { position: relative; padding-left: 18px; }
     .lista-futuro li::before { content: ""; position: absolute; left: 2px; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--dourado); }
     .lista-futuro strong { color: var(--texto); }
@@ -688,7 +699,7 @@
     .ident-ok { color: var(--verde); }
     .ident-atencao { color: var(--laranja); }
     .ident-erro { color: #FF8A80; font-weight: 700; }
-    .previa-box { border: 1px solid var(--borda); border-radius: 14px; padding: 14px; background: #FBF7F0; color: #25262A; transition: background-color 0.2s; }
+    .previa-box { border: 1px solid var(--borda); border-radius: 12px; padding: 14px; background: #FBF7F0; color: #25262A; transition: background-color 0.2s; }
     .previa-topo { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
     .previa-logo { width: 36px; height: 36px; border-radius: 50%; background: #16171A; color: var(--dourado); font: 700 13px Fraunces, Georgia, serif; display: flex; align-items: center; justify-content: center; flex: none; }
     .previa-nome { font: 700 15px Fraunces, Georgia, serif; }
@@ -766,14 +777,14 @@
 
     /* ===== Aba Gestão ===== */
     .gestao-lista { display: flex; flex-direction: column; gap: 8px; }
-    .gestao-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 12px 14px; text-align: left; border-radius: 12px; background: var(--bg); border: 1px solid var(--borda); transition: border-color 0.15s, background 0.15s; }
+    .gestao-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 12px 14px; text-align: left; border-radius: var(--raio-medio); background: var(--card); border: 1px solid var(--borda); transition: border-color 0.15s, background 0.15s; }
     .gestao-item:hover { border-color: var(--dourado); background: var(--card-hover); }
     .gestao-icone { flex: none; font-size: 24px; }
     .gestao-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
     .gestao-texto strong { font-size: 15px; font-weight: 800; color: var(--texto); }
-    .gestao-texto span { font-size: 12.5px; color: var(--suave); }
+    .gestao-texto span { font-size: 13px; color: var(--suave); }
     .gestao-seta { flex: none; font-size: 24px; color: var(--dourado); }
-    .gestao-breve { margin-top: 14px; font-size: 12.5px; color: var(--suave); }
+    .gestao-breve { margin-top: 14px; font-size: 13px; color: var(--suave); }
     .gestao-breve strong { color: var(--texto); }
     .btn-voltar { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; margin-bottom: 12px; border-radius: 10px; font-size: 13px; font-weight: 700; color: var(--dourado); background: transparent; border: 1px solid var(--borda); }
     .btn-voltar:hover { border-color: var(--dourado); background: rgba(201, 162, 75, 0.08); }
@@ -928,7 +939,7 @@
   color: var(--dash-texto);
   background: var(--dash-fundo);
   border: 1px solid var(--dash-borda);
-  border-radius: 20px;
+  border-radius: 16px;
   padding: 22px;
   min-height: 400px;
   font-family: Manrope, sans-serif;
@@ -1020,7 +1031,7 @@
   gap: 9px;
   padding: 17px;
   border: 1px solid var(--dash-borda);
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--dash-card);
   color: var(--dash-texto);
   box-shadow: 0 2px 8px rgba(76, 43, 26, .025);
@@ -1064,7 +1075,7 @@ button.dash-k:hover {
   margin-bottom: 14px;
   padding: 19px;
   border: 1px solid var(--dash-borda);
-  border-radius: 15px;
+  border-radius: 16px;
   background: var(--dash-card);
   box-shadow: 0 2px 8px rgba(76, 43, 26, .025);
 }
@@ -1148,7 +1159,7 @@ button.dash-k:hover {
 @media (max-width: 480px) {
   .dash {
     padding: 15px;
-    border-radius: 15px;
+    border-radius: 16px;
   }
 
   .dash h2 {
@@ -1202,7 +1213,7 @@ button.dash-k:hover {
   padding: 20px;
   color: var(--ped-texto);
   background: var(--ped-fundo);
-  border-radius: 18px;
+  border-radius: 16px;
 }
 
 /* Barra superior */
@@ -1480,7 +1491,7 @@ button.dash-k:hover {
 
 #aba-pedidos .card-acoes button {
   min-height: 36px;
-  border-radius: 9px;
+  border-radius: 8px;
   font-size: 12px;
   font-weight: 700;
   transition: filter .18s ease, transform .18s ease;
@@ -1577,7 +1588,7 @@ button.dash-k:hover {
   }
 
   #aba-pedidos .item-linha {
-    font-size: 12.5px;
+    font-size: 13px;
     line-height: 1.35;
   }
 
@@ -1621,7 +1632,7 @@ button.dash-k:hover {
   #aba-pedidos .card-topo .badge-status {
     order: -1;
     padding: 3px 8px;
-    font-size: 10.5px;
+    font-size: 11px;
   }
 
   #aba-pedidos .card-topo .card-cliente {
@@ -1665,7 +1676,7 @@ button.dash-k:hover {
     margin: 0;
     padding: 0;
     border: 0;
-    font-size: 11.5px;
+    font-size: 12px;
   }
 
   #aba-pedidos .card-financeiro .pagto-total {
@@ -1694,7 +1705,7 @@ button.dash-k:hover {
 #aba-pedidos .card-pedido {
   position: relative;
   border-left: 4px solid #d9c6bc;
-  border-radius: 14px;
+  border-radius: 12px;
   background: #fff;
   box-shadow: 0 2px 9px rgba(67, 42, 30, .045);
 }
@@ -1923,7 +1934,7 @@ body:has(#tela-admin:not(.hidden)) {
 #aba-pedidos .dia-resumo {
   margin: 0;
   color: #57423b;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -2045,7 +2056,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
 
 #aba-pedidos .item-linha {
   gap: 6px;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.35;
 }
 
@@ -2175,7 +2186,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   width: 38px;
   height: 38px;
   border: 1px solid var(--ped-borda);
-  border-radius: 9px;
+  border-radius: 8px;
   background: #fff;
   color: #72574b;
   cursor: pointer;
@@ -2208,7 +2219,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   overflow-y: auto;
   padding: 6px;
   border: 1px solid var(--ped-borda);
-  border-radius: 11px;
+  border-radius: 12px;
   background: #fff;
   box-shadow: 0 8px 24px rgba(50, 30, 20, .16);
 }
@@ -2256,7 +2267,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   padding: 0 10px;
   overflow: hidden;
   border: 1px solid #cce8df;
-  border-radius: 9px;
+  border-radius: 8px;
   background: #f0faf6;
   color: #187653;
   font-size: 12px;
@@ -2384,7 +2395,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   margin-left: auto;
   padding-left: 8px;
   color: #55433b;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -2482,7 +2493,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   padding: 20px;
   color: var(--prod-texto);
   background: var(--prod-fundo);
-  border-radius: 18px;
+  border-radius: 16px;
 }
 
 /* Formulário e seção de cadastro */
@@ -2546,7 +2557,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   min-height: 46px;
   padding: 11px 16px;
   border: 0;
-  border-radius: 11px;
+  border-radius: 12px;
   background: var(--prod-terracota);
   color: #fff;
   font-family: 'Manrope', sans-serif;
@@ -2575,7 +2586,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   margin-bottom: 18px;
   padding: 10px 16px;
   border: 1px solid #e5c5b5;
-  border-radius: 11px;
+  border-radius: 12px;
   background: var(--prod-claro);
   color: var(--prod-terracota);
   font-size: 13px;
@@ -2600,7 +2611,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   min-width: 0;
   padding: 16px !important;
   border: 1px solid var(--prod-borda) !important;
-  border-radius: 15px !important;
+  border-radius: 16px !important;
   background: var(--prod-card) !important;
   color: var(--prod-texto);
   box-shadow: 0 3px 12px rgba(74, 43, 29, .045);
@@ -2638,7 +2649,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
 #aba-produtos #lista-produtos label:has([data-preco]) {
   min-width: 0;
   border: 1px solid var(--prod-borda);
-  border-radius: 9px;
+  border-radius: 8px;
   background: #fffaf7;
 }
 
@@ -2656,7 +2667,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
 #aba-produtos #lista-produtos [data-editar],
 #aba-produtos #lista-produtos [data-adicionais] {
   min-height: 38px;
-  border-radius: 9px;
+  border-radius: 8px;
   font-family: 'Manrope', sans-serif;
   font-weight: 800;
   cursor: pointer;
@@ -2859,7 +2870,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   width: 40px;
   height: 40px;
   border: 1px solid var(--prod-borda);
-  border-radius: 9px;
+  border-radius: 8px;
   background: #fff8f4;
   color: #795345;
   font-size: 20px;
@@ -2917,7 +2928,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   grid-column: 1 / -1;
   padding: 24px 16px;
   border: 1px dashed var(--prod-borda);
-  border-radius: 14px;
+  border-radius: 12px;
   background: #fffdfc;
   text-align: center;
 }
@@ -2964,7 +2975,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   padding: 20px;
   color: var(--cli-texto);
   background: var(--cli-fundo);
-  border-radius: 18px;
+  border-radius: 16px;
 }
 
 #aba-clientes .secao-admin {
@@ -2996,7 +3007,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   margin-bottom: 16px !important;
   padding: 0 15px !important;
   border: 1px solid var(--cli-borda) !important;
-  border-radius: 11px !important;
+  border-radius: 12px !important;
   outline: none;
   background: #fffdfc !important;
   color: var(--cli-texto) !important;
@@ -3027,7 +3038,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   margin: 0 !important;
   padding: 17px !important;
   border: 1px solid var(--cli-borda) !important;
-  border-radius: 15px !important;
+  border-radius: 16px !important;
   background: var(--cli-card) !important;
   color: var(--cli-texto) !important;
   box-shadow: 0 3px 12px rgba(74, 43, 29, .045);
@@ -3103,7 +3114,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   max-height: 90vh !important;
   padding: 20px !important;
   border: 1px solid var(--cli-borda);
-  border-radius: 18px 18px 0 0 !important;
+  border-radius: 16px 18px 0 0 !important;
   background: var(--cli-fundo) !important;
   color: var(--cli-texto) !important;
   box-shadow: 0 -8px 30px rgba(0, 0, 0, .12);
@@ -3200,7 +3211,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
 #aba-config .secao-admin {
   background: var(--cfg-card) !important;
   border: 1px solid var(--cfg-borda) !important;
-  border-radius: 18px !important;
+  border-radius: 16px !important;
   padding: 20px !important;
   margin: 0 0 18px !important;
   box-shadow: 0 3px 14px rgba(91, 48, 28, .045);
@@ -3270,7 +3281,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   background: var(--cfg-primaria) !important;
   color: #fff !important;
   border: 1px solid var(--cfg-primaria) !important;
-  border-radius: 11px !important;
+  border-radius: 12px !important;
   padding: 11px 16px !important;
   font-family: 'Manrope', sans-serif;
   font-size: 13px !important;
@@ -3365,7 +3376,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
 #aba-entrega #lista-bairros button,
 #aba-entrega #lista-entregadores button {
   min-height: 36px;
-  border-radius: 9px !important;
+  border-radius: 8px !important;
   font-family: 'Manrope', sans-serif;
   font-weight: 800;
   cursor: pointer;
@@ -3376,7 +3387,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
 #aba-config .bloco-upload {
   background: #fffdfb;
   border: 1px solid var(--cfg-borda);
-  border-radius: 14px;
+  border-radius: 12px;
   padding: 15px;
   margin-bottom: 12px;
 }
@@ -3485,7 +3496,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   background: #fffdfb;
   color: var(--cfg-texto);
   border: 1px solid var(--cfg-borda);
-  border-radius: 11px;
+  border-radius: 12px;
   font-family: 'Manrope', sans-serif;
   font-size: 12px;
   font-weight: 700;
@@ -3536,7 +3547,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
 #aba-config .previa-box {
   overflow: hidden;
   border: 1px solid var(--cfg-borda);
-  border-radius: 15px;
+  border-radius: 16px;
   padding: 14px;
   margin-top: 8px;
   background: #fff8f5;
@@ -3578,7 +3589,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
 #aba-config .previa-chip-neutro {
   display: inline-flex;
   align-items: center;
-  border-radius: 20px;
+  border-radius: 16px;
   padding: 6px 11px;
   font-size: 11px;
   font-weight: 800;
@@ -3596,7 +3607,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   justify-content: space-between;
   gap: 12px;
   padding: 12px;
-  border-radius: 11px;
+  border-radius: 12px;
   background: #fff;
   border: 1px solid var(--cfg-borda);
 }
@@ -3619,7 +3630,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   height: 32px;
   display: grid;
   place-items: center;
-  border-radius: 9px;
+  border-radius: 8px;
   font-size: 20px;
   font-weight: 800;
 }
@@ -3635,7 +3646,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
 #aba-config #aviso-contraste p {
   margin: 0;
   padding: 9px 11px;
-  border-radius: 9px;
+  border-radius: 8px;
   font-size: 12px;
   line-height: 1.5;
 }
@@ -3693,7 +3704,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   #aba-entrega .secao-admin,
   #aba-config .secao-admin {
     padding: 15px !important;
-    border-radius: 15px !important;
+    border-radius: 16px !important;
   }
 
   #aba-entrega .secao-titulo,
@@ -3826,9 +3837,9 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
     min-height: 34px;
     padding: 7px 10px;
     border: 0;
-    border-radius: 9px;
+    border-radius: 8px;
     color: #554943;
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 600;
     text-align: left;
     transition: background .18s ease, color .18s ease;
@@ -3842,7 +3853,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   }
 
   #tela-admin .nav-tab .nav-rot {
-    font-size: 12.5px;
+    font-size: 13px;
   }
 
   #tela-admin .nav-tab[data-aba="gestao"]::after {
@@ -3895,7 +3906,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
     border-radius: 6px;
     background: transparent;
     color: #665a54;
-    font-size: 11.5px;
+    font-size: 12px;
     line-height: 1.35;
     text-align: left;
     cursor: pointer;
@@ -3906,6 +3917,14 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
     color: #a74624;
     background: #fff3ee;
   }
+
+  #tela-admin .sidebar-grupo {
+    padding: 8px 8px 2px;
+    color: #2f2723;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  #tela-admin .sidebar-grupo:first-child { padding-top: 2px; }
 
   #tela-admin .sidebar-footer {
     display: flex;
@@ -3928,7 +3947,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
     border: 0;
     border-radius: 8px;
     background: transparent;
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 600;
     text-align: left;
     cursor: pointer;
@@ -4054,7 +4073,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
   }
   #painel-conteudo .dash-bloco {
     padding:18px; margin-bottom:14px; border:1px solid #e9dfda;
-    border-radius:14px; background:#fff;
+    border-radius:12px; background:#fff;
     box-shadow:0 2px 5px rgba(63,38,25,.035);
   }
   #painel-conteudo .dash-bloco h3 {
@@ -4149,6 +4168,15 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
       <details id="atalhos-gestao" class="sidebar-gestao" open>
         <summary>Gestão</summary>
         <nav class="sidebar-subnav" aria-label="Configurações da loja">
+          <span class="sidebar-grupo">Financeiro</span>
+          <button type="button" data-gestao-atalho="fin-vendas">Vendas</button>
+          <button type="button" data-gestao-atalho="fin-despesas">Despesas</button>
+          <button type="button" data-gestao-atalho="fin-resultado">Resultado</button>
+          <span class="sidebar-grupo">Entrega</span>
+          <button type="button" data-gestao-atalho="ent-dados">Dados da loja</button>
+          <button type="button" data-gestao-atalho="ent-bairros">Bairros atendidos</button>
+          <button type="button" data-gestao-atalho="ent-entregadores">Entregadores</button>
+          <span class="sidebar-grupo">Conta</span>
           <button type="button" data-conta-atalho="horarios">Horário de funcionamento</button>
           <button type="button" data-conta-atalho="previsao">Previsão de tempo</button>
           <button type="button" data-conta-atalho="pix">Chave Pix da loja</button>
@@ -4326,7 +4354,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
     <!-- ================= ABA ENTREGA ================= -->
     <div id="aba-entrega" class="hidden">
       <button type="button" data-aba="gestao" class="btn-voltar">‹ Gestão</button>
-      <section class="secao-admin">
+      <section class="secao-admin" id="entrega-dados">
         <h2 class="secao-titulo">Dados da loja</h2>
         <div style="display:flex; flex-direction:column; gap:10px;">
           <input id="r-nome" maxlength="80" placeholder="Nome da loja" class="input-padrao" />
@@ -4370,7 +4398,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
         </div>
       </section>
 
-      <section class="secao-admin">
+      <section class="secao-admin" id="entrega-bairros">
         <h2 class="secao-titulo">Bairros atendidos</h2>
         <form id="form-bairro" style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
           <input id="b-nome" required maxlength="60" placeholder="Nome do bairro" class="input-padrao" />
@@ -4383,7 +4411,7 @@ body:has(#tela-admin:not(.hidden)) .painel-vazio .vazio-texto {
         <div id="lista-bairros" style="display:flex; flex-direction:column; gap:6px;"></div>
   </section>
 
-  <section class="secao-admin">
+  <section class="secao-admin" id="entrega-entregadores">
     <h2 class="secao-titulo">Entregadores</h2>
     <p style="font-size:12px; color:var(--suave); margin-bottom:10px">Cadastre quem faz as entregas. No painel de pedidos, o botão de enviar ao entregador abre o WhatsApp dele com o endereço e a localização do cliente. Com mais de um cadastrado, o sistema pergunta qual.</p>
     <form id="form-entregador" style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">

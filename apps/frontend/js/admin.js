@@ -40,7 +40,7 @@ function mostrarAba(nome) {
     else botao.removeAttribute('aria-current');
   });
 
-  document.querySelectorAll('#atalhos-gestao [data-conta-atalho]').forEach((botao) => {
+  document.querySelectorAll('#atalhos-gestao [data-conta-atalho], #atalhos-gestao [data-gestao-atalho]').forEach((botao) => {
     botao.classList.remove('ativa');
     botao.removeAttribute('aria-current');
   });
@@ -64,6 +64,25 @@ function mostrarAba(nome) {
 function configurarNavegacao() {
   // Atalhos diretos para os ajustes dentro da aba Conta.
   $('tela-admin').addEventListener('click', (evento) => {
+    const atalhoGestao = evento.target.closest('[data-gestao-atalho]');
+    if (atalhoGestao) {
+      const destinos = {
+        'fin-vendas': ['custos', 'financeiro-vendas'],
+        'fin-despesas': ['custos', 'custos-lista-titulo'],
+        'fin-resultado': ['custos', 'custos-resumo'],
+        'ent-dados': ['entrega', 'entrega-dados'],
+        'ent-bairros': ['entrega', 'entrega-bairros'],
+        'ent-entregadores': ['entrega', 'entrega-entregadores']
+      };
+      const [aba, destinoId] = destinos[atalhoGestao.dataset.gestaoAtalho];
+      mostrarAba(aba);
+      atalhoGestao.classList.add('ativa');
+      atalhoGestao.setAttribute('aria-current', 'location');
+      const destino = document.getElementById(destinoId);
+      if (destino) requestAnimationFrame(() => destino.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+      return;
+    }
+
     const atalho = evento.target.closest('[data-conta-atalho]');
     if (atalho) {
       const destinos = {
@@ -78,7 +97,7 @@ function configurarNavegacao() {
         aparencia: 'atalho-aparencia'
       };
       mostrarAba('config');
-      document.querySelectorAll('#atalhos-gestao [data-conta-atalho]').forEach((item) => {
+      document.querySelectorAll('#atalhos-gestao [data-conta-atalho], #atalhos-gestao [data-gestao-atalho]').forEach((item) => {
         const ativo = item === atalho;
         item.classList.toggle('ativa', ativo);
         if (ativo) item.setAttribute('aria-current', 'location');
